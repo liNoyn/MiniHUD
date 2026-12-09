@@ -70,7 +70,7 @@ xmake
 
 ## ライセンス
 
-**LGPL-3.0-only** (`COPYING.LESSER`, `COPYING`)。元の MiniHUD / malilib と同じライセンスです。
+**LGPL-3.0-only**（[LICENSE](LICENSE)、[COPYING](COPYING)）。元の MiniHUD / malilib と同じライセンスです。
 BetterF3-Bedrock (MIT) から取り込んだコードは、該当ファイルのヘッダーに MIT の表示を残しています。
 帰属表示の一覧は [NOTICE.md](NOTICE.md) を参照してください。
 
