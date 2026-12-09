@@ -69,7 +69,7 @@ The output is placed in `bin/MiniHUD/`.
 
 ## License
 
-**LGPL-3.0-only** (`COPYING.LESSER`, `COPYING`). The same license as the original MiniHUD / malilib.
+**LGPL-3.0-only** ([LICENSE](LICENSE), [COPYING](COPYING)). The same license as the original MiniHUD / malilib.
 Code taken from BetterF3-Bedrock (MIT) keeps its MIT notice in the relevant file headers.
 See [NOTICE.md](NOTICE.md) for the full attribution list.
 
