@@ -4,9 +4,18 @@
 
 # MiniHUD for LeviLamina
 
+**Version 0.1.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+
 An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/maruohon/minihud)** for the LeviLamina client on Minecraft Bedrock Edition 26.60.
 
 > Unofficial port. Not affiliated with the author of Java MiniHUD.
+
+## Table of Contents
+
+1. [Features](#features)
+2. [Usage](#usage)
+3. [Building](#building)
+4. [License](#license)
 
 ## Features
 
