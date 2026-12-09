@@ -1,49 +1,52 @@
+<p align="left">
+  <a href="README.ja.md">日本語</a>
+</p>
+
 # MiniHUD for LeviLamina
 
-masa (maruohon) 氏の Java 版 MOD **[MiniHUD](https://github.com/maruohon/minihud)** を、
-Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向けに移植したものです。
+An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/maruohon/minihud)** for the LeviLamina client on Minecraft Bedrock Edition 26.60.
 
-> 非公式の移植です。Java 版 MiniHUD の作者とは関係ありません。
+> Unofficial port. Not affiliated with the author of Java MiniHUD.
 
-## 機能
+## Features
 
-- **情報行 (Info Lines)**: 座標、向き、チャンク・リージョン、明るさ、時刻、TPS/MSPT、
-  モブ数、FPS、メモリ、ピング、見ているブロック・エンティティ、ブロックステートなど、
-  MiniHUD の全情報行。表示順・ホットキー・位置・スケール・背景も設定できます。
-- **オーバーレイ**: ビーコン範囲、ブロックグリッド、明るさレベル (湧き判定マーカー/数値)、
-  ランダムティック範囲、リージョン境界、スライムチャンク、スポーン可能チャンク、
-  スポーン可能な高さ、スポナー位置、構造物の範囲、湧き水 (滝)、デバッグ表示
-  (当たり判定・ソリッド面・ハイトマップ・水位・溶岩・チャンク境界・明るさ)。
-- **MiniHUD 1.21 の追加機能**: バイオーム境界 (overlayBiomeBorder)、コンジット範囲、避雷針範囲、
-  村人情報 (司書のエンチャント本の価格/ゾンビ村人の治療時間)、経験値・天候・速度 (水平/垂直)・
-  スカルク警戒レベル・ミツバチ数・コンパレーター出力・かまどの経験値・エフェクト・馬の能力値・
-  パンダの遺伝子などの情報行。サーバー側の値はシングルプレイ/ホスト時のみ表示されます。
-- **図形 (Shapes)**: 円/円柱、ブロック球、デスポーン球 (128)、デスポーン可能球 (32)、
-  スポーン可能球 (24)。描画タイプ、ブロックスナップ、レイヤー範囲に対応し、ワールドごとに保存されます。
-- **設定画面**: MiniHUD と同じタブ構成、検索、リセット、ツールチップ、ホットキー設定。
-- **`/minihud` コマンド** (クライアント側): 画面を開く、設定の確認と変更。
+- **Info Lines**: coordinates, direction, chunk / region, light level, time, TPS / MSPT,
+  mob count, FPS, memory, ping, the looked-at block / entity, block states, and
+  all of MiniHUD's info lines. Order, hotkeys, position, scale, and background are configurable.
+- **Overlays**: beacon range, block grid, light level (spawn markers / numbers),
+  random tick range, region borders, slime chunks, spawnable chunks,
+  spawnable heights, spawner positions, structure ranges, water springs, and debug display
+  (hitboxes, solid faces, heightmap, water level, lava, chunk borders, light level).
+- **MiniHUD 1.21 additions**: biome border (overlayBiomeBorder), conduit range, lightning rod range,
+  villager info (librarian enchanted book price / zombie villager cure time), experience, weather, speed (horizontal / vertical),
+  sculk warning level, bee count, comparator output, furnace experience, effects, horse stats,
+  panda genes, and other info lines. Server-side values are shown only in singleplayer / when hosting.
+- **Shapes**: circle / cylinder, blocky sphere, despawn sphere (128), can-despawn sphere (32),
+  can-spawn sphere (24). Render type, block snap, and layer range are supported, and shapes are saved per world.
+- **Config screen**: the same tab layout as MiniHUD, with search, reset, tooltips, and hotkey settings.
+- **`/minihud` command** (client-side): open the screen, view and change settings.
 
-統合版との違いや、移植できなかった Java 版専用機能は [docs/PORTING.md](docs/PORTING.md) にまとめています。
+Differences from Bedrock Edition and Java-only features that could not be ported are summarized in [docs/PORTING.md](docs/PORTING.md).
 
-## 使い方
+## Usage
 
-| 操作 | デフォルト |
+| Action | Default |
 |---|---|
-| 設定画面を開く | `H + C` |
-| 情報行の表示切り替え | `H` |
-| オーバーレイ全体の表示切り替え | (未割り当て、設定画面で ON/OFF) |
-| 図形マネージャー / 図形エディター | (未割り当て) |
+| Open the config screen | `H + C` |
+| Toggle info lines | `H` |
+| Toggle all overlays | (unassigned, toggle in the config screen) |
+| Shape manager / shape editor | (unassigned) |
 
-各オーバーレイと情報行には、それぞれ個別にホットキーを割り当てられます。
-`/minihud help` でコマンドの一覧を表示します。
+Each overlay and info line can have its own hotkey.
+Use `/minihud help` to list the commands.
 
-シングルプレイ (またはワールドのホスト) の場合は、統合サーバーから TPS、モブ数、
-生成されたダンジョンスポナー、構造物データを取得します。マルチプレイでは、
-クライアントが受け取ったデータの範囲で動作します。
+In singleplayer (or when hosting a world), TPS, mob count,
+generated dungeon spawners, and structure data are taken from the integrated server. In multiplayer,
+it works within the data received by the client.
 
-## ビルド
+## Building
 
-[xmake](https://xmake.io) と clang-cl (Visual Studio 2022 Build Tools) が必要です。
+[xmake](https://xmake.io) and clang-cl (Visual Studio 2022 Build Tools) are required.
 
 ```powershell
 xmake f -m release -y
@@ -53,12 +56,12 @@ xmake f -m release -y
 xmake
 ```
 
-成果物は `bin/MiniHUD/` に出力されます。
+The output is placed in `bin/MiniHUD/`.
 
-## ライセンス
+## License
 
-**LGPL-3.0-only** (`COPYING.LESSER`, `COPYING`)。元の MiniHUD / malilib と同じライセンスです。
-BetterF3-Bedrock (MIT) から取り込んだコードは、該当ファイルのヘッダーに MIT の表示を残しています。
-帰属表示の一覧は [NOTICE.md](NOTICE.md) を参照してください。
+**LGPL-3.0-only** (`COPYING.LESSER`, `COPYING`). The same license as the original MiniHUD / malilib.
+Code taken from BetterF3-Bedrock (MIT) keeps its MIT notice in the relevant file headers.
+See [NOTICE.md](NOTICE.md) for the full attribution list.
 
-Minecraft は Mojang Studios の商標です。本プロジェクトは Mojang / Microsoft とは関係ありません。
+Minecraft is a trademark of Mojang Studios. This project is not affiliated with Mojang / Microsoft.
