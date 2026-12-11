@@ -438,3 +438,7 @@ minihud.label.salmon_tooltip.label_large	-	§7尺寸：§r大	-
 minihud.label.food_tooltip	-	§7恢復 §b%.1f§7，飽和度 §b%.1f§r	-
 minihud.label.item_model_tooltip	-	§7模型 [%s]§r	-
 minihud.gui.label.language_auto	自动（游戏）	自動（遊戲）	자동 (게임)
+minihud.info_line.name.infogoattype	山羊类型	山羊類型	염소 종류
+minihud.info_line.comment.infogoattype	显示所注视的山羊是尖叫山羊还是普通山羊\n\n无需服务端模组	顯示所注視的山羊是尖叫山羊還是普通山羊\n\n無需伺服器端模組	바라보는 염소가 소리 지르는 염소인지 일반 염소인지 표시합니다\n\n서버 모드 없이도 작동합니다
+minihud.info_line.goat_type.screaming	山羊：§6尖叫山羊§r	山羊：§6尖叫山羊§r	염소: §6소리 지르는 염소§r
+minihud.info_line.goat_type.normal	山羊：普通	山羊：普通	염소: 일반
