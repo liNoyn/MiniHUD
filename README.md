@@ -16,7 +16,8 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
 2. [Usage](#usage)
 3. [Server-side mod (MiniHUD-Server)](#server-side-mod-minihud-server)
 4. [Building](#building)
-5. [License](#license)
+5. [Acknowledgments](#acknowledgments)
+6. [License](#license)
 
 ## Features
 
@@ -117,6 +118,17 @@ xmake -P .
 ```
 
 The output is placed in `server/bin/MiniHUD-Server/`. Copy the folder into the server's `mods/`.
+
+## Acknowledgments
+
+- **masa (maruohon)**: for [MiniHUD](https://github.com/maruohon/minihud) and [malilib](https://github.com/maruohon/malilib), the mods this port is based on.
+- **sakura-ryoko and the contributors** of [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud): for the 1.21 features, and the translators of MiniHUD and malilib, whose Japanese, Chinese and Korean translations are used here.
+- **[LiteLDev](https://github.com/LiteLDev)**: for LeviLamina and its build tools.
+- **amatouhake** ([Lamium](https://github.com/amatouhake/Lamium)) and **ch1-k-mc** ([BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock)): for the world and HUD rendering techniques this port builds on.
+- **Google**: for the [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) font.
+- The authors of [CoralFans](https://github.com/CoralFans-Dev/CoralFans), [trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll), [BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface), [BedrockTools](https://github.com/QYCottage/BedrockTools), [Tessera](https://github.com/AFAlimru/Tessera), [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) and [Praxis](https://github.com/LHolo/praxis): their projects were helpful references for Bedrock's behavior and UI.
+
+See [NOTICE.md](NOTICE.md) for what was used from each project.
 
 ## License
 
