@@ -1,0 +1,9 @@
+{
+    "name": "${modName}",
+    "entry": "${modFile}",
+    "version": "${modVersion}",
+    "type": "native",
+    "platform": "${modPlatform}",
+    "description": "MiniHUD for Bedrock: info lines HUD and world overlays (an unofficial port of masa's MiniHUD)",
+    "author": "Noyn"
+}

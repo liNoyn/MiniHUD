@@ -1,0 +1,17 @@
+format = 4
+id = "github.com/liNoyn/MiniHUD"
+version = "0.1.0"
+
+[info]
+name = "MiniHUD"
+description = "An unofficial Bedrock Edition (LeviLamina Client) port of maruohon's MiniHUD: info lines HUD and world overlays."
+tags = ["platform:levilamina", "type:mod", "client", "hud", "utility", "info-display"]
+
+# Client only.
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+preserve = ["mods/MiniHUD/config/minihud.json", "mods/MiniHUD/config/worlds/"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina" = "26.60.*"
