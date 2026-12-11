@@ -123,12 +123,15 @@ xmake -P .
 
 ## 謝辞
 
-- **masa (maruohon) 氏**: 移植元の [MiniHUD](https://github.com/maruohon/minihud) と [malilib](https://github.com/maruohon/malilib) を作ってくださいました。
-- **sakura-ryoko 氏と [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) のコントリビューターの皆さん**: 1.21 の機能と、日本語・中国語・韓国語の翻訳 (MiniHUD と malilib の翻訳者の皆さん) を使わせていただきました。
-- **[LiteLDev](https://github.com/LiteLDev)**: LeviLamina とビルドツール。
-- **amatouhake 氏** ([Lamium](https://github.com/amatouhake/Lamium)) と **ch1-k-mc 氏** ([BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock)): ワールドと HUD の描画方法の土台にさせていただきました。
-- **Google**: [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) フォント。
-- [CoralFans](https://github.com/CoralFans-Dev/CoralFans)、[trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll)、[BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface)、[BedrockTools](https://github.com/QYCottage/BedrockTools)、[Tessera](https://github.com/AFAlimru/Tessera)、[ModMenuBE](https://github.com/AFAlimru/ModMenuBE)、[Praxis](https://github.com/LHolo/praxis) の作者の皆さん: 統合版の挙動や UI の参考にさせていただきました。
+- [MiniHUD](https://github.com/maruohon/minihud) by masa (maruohon) (LGPL-3.0): 移植元の Java 版 MOD。機能の設計、設定名と初期値、情報行の書式、オーバーレイと図形のアルゴリズム。
+- [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) by sakura-ryoko とコントリビューター (LGPL-3.0): 1.21 の機能と、日本語・中国語・韓国語の翻訳。
+- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): 設定のモデル、キーバインドの仕組み、設定画面のレイアウト。
+- [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: MOD ローダーとビルドツール。
+- [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): ワールド描画の方法とスライムチャンクの判定。
+- [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD の描画、GUI 画面のオーバーレイ、サーバーのサンプリングとピングの方法。
+- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): アイテムアイコンの描画、設定画面のレイアウトとウィジェット、UI フォントの描画。
+- `assets/fonts/` の同梱フォント: Noto Sans JP (Google)、**SIL Open Font License 1.1**。
+- [CoralFans](https://github.com/CoralFans-Dev/CoralFans)、[trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll)、[BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface)、[BedrockTools](https://github.com/QYCottage/BedrockTools)、[Tessera](https://github.com/AFAlimru/Tessera)、[ModMenuBE](https://github.com/AFAlimru/ModMenuBE)、[Praxis](https://github.com/LHolo/praxis): 統合版の挙動と UI の参考。
 
 各プロジェクトから何を使ったかは [NOTICE.md](NOTICE.md) を参照してください。
 

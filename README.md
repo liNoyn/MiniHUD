@@ -121,12 +121,15 @@ The output is placed in `server/bin/MiniHUD-Server/`. Copy the folder into the s
 
 ## Acknowledgments
 
-- **masa (maruohon)**: for [MiniHUD](https://github.com/maruohon/minihud) and [malilib](https://github.com/maruohon/malilib), the mods this port is based on.
-- **sakura-ryoko and the contributors** of [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud): for the 1.21 features, and the translators of MiniHUD and malilib, whose Japanese, Chinese and Korean translations are used here.
-- **[LiteLDev](https://github.com/LiteLDev)**: for LeviLamina and its build tools.
-- **amatouhake** ([Lamium](https://github.com/amatouhake/Lamium)) and **ch1-k-mc** ([BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock)): for the world and HUD rendering techniques this port builds on.
-- **Google**: for the [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) font.
-- The authors of [CoralFans](https://github.com/CoralFans-Dev/CoralFans), [trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll), [BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface), [BedrockTools](https://github.com/QYCottage/BedrockTools), [Tessera](https://github.com/AFAlimru/Tessera), [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) and [Praxis](https://github.com/LHolo/praxis): their projects were helpful references for Bedrock's behavior and UI.
+- [MiniHUD](https://github.com/maruohon/minihud) by masa (maruohon) (LGPL-3.0): the Java mod this ports — feature design, option names and defaults, info line formats, and the overlay and shape algorithms.
+- [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) by sakura-ryoko and contributors (LGPL-3.0): the 1.21 features, and the Japanese, Chinese and Korean translations used here.
+- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): the config option model, keybind semantics and config GUI layout.
+- [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: the mod loader and build tools.
+- [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): the world rendering technique and the slime chunk check.
+- [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD drawing, the GUI screen overlay approach, and server sampling and ping patterns.
+- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): item icon drawing, and the config screen's layout, widgets and UI font rendering.
+- The bundled font in `assets/fonts/`: Noto Sans JP (Google), under the **SIL Open Font License 1.1**.
+- [CoralFans](https://github.com/CoralFans-Dev/CoralFans), [trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll), [BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface), [BedrockTools](https://github.com/QYCottage/BedrockTools), [Tessera](https://github.com/AFAlimru/Tessera), [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) and [Praxis](https://github.com/LHolo/praxis): references for Bedrock's behavior and UI.
 
 See [NOTICE.md](NOTICE.md) for what was used from each project.
 
