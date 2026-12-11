@@ -14,8 +14,9 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
 
 1. [Features](#features)
 2. [Usage](#usage)
-3. [Building](#building)
-4. [License](#license)
+3. [Server-side mod (MiniHUD-Server)](#server-side-mod-minihud-server)
+4. [Building](#building)
+5. [License](#license)
 
 ## Features
 
@@ -24,16 +25,29 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
   all of MiniHUD's info lines. Order, hotkeys, position, scale, and background are configurable.
 - **Overlays**: beacon range, block grid, light level (spawn markers / numbers),
   random tick range, region borders, slime chunks, spawnable chunks,
-  spawnable heights, spawner positions, structure ranges, water springs, and debug display
+  spawnable heights, spawner positions, structure ranges and hardcoded spawn areas, water springs, and debug display
   (hitboxes, solid faces, heightmap, water level, lava, chunk borders, light level).
-- **MiniHUD 1.21 additions**: biome border (overlayBiomeBorder), conduit range, lightning rod range,
-  villager info (librarian enchanted book price / zombie villager cure time), experience, weather, speed (horizontal / vertical),
-  sculk warning level, bee count, comparator output, furnace experience, effects, horse stats,
-  panda genes, and other info lines. Server-side values are shown only in singleplayer / when hosting.
+- **MiniHUD 1.21 additions**: biome border, conduit range, lightning rod range,
+  villager info (librarian enchanted book price / zombie villager cure time), entity hitboxes, supporting blocks,
+  and the experience, weather, speed (horizontal / vertical), sculk warning level, bee count, comparator output,
+  furnace experience, effects, horse stats, panda genes, dolphin drying and copper golem aging info lines.
+  Server-side values are shown in singleplayer / when hosting, or on servers with MiniHUD-Server.
+- **Villages (an addition of this port)**: village bounds, bed / job site / meeting point (bell) POIs,
+  and the villager, golem, cat and POI counts. Lines from the villagers to the job sites
+  (and optionally beds) they claimed, with the looked-at pair highlighted.
+- **Tooltips and previews**: food, beehive, bucket and lodestone compass info, item IDs and item NBT
+  in the tooltips. Shulker box, ender chest and map previews with Shift, drawn like the Java mod
+  (the vanilla container look, tinted with the dye color). The `inventoryPreview` key (Alt by default)
+  shows the contents of the looked-at container / entity.
 - **Shapes**: circle / cylinder, blocky sphere, despawn sphere (128), can-despawn sphere (32),
-  can-spawn sphere (24). Render type, block snap, and layer range are supported, and shapes are saved per world.
-- **Config screen**: the same tab layout as MiniHUD, with search, reset, tooltips, and hotkey settings.
+  can-spawn sphere (24) and more. Render type, block snap, and layer range are supported, and shapes are saved per world.
+- **Config screen**: the same tabs as MiniHUD, with search (`modified` lists the changed options), reset,
+  tooltips, sliders and a key assignment dialog. Laid out like Item Scroller's screen in an Ore UI style,
+  with the text drawn in Noto Sans JP.
+- **Languages**: English, Japanese, Chinese (simplified / traditional) and Korean. Follows the game language
+  by default; switch it with "Language" in the config screen.
 - **`/minihud` command** (client-side): open the screen, view and change settings.
+  In worlds without cheats, where `/` commands can't be used, type `.minihud ...` in the chat.
 
 Differences from Bedrock Edition and Java-only features that could not be ported are summarized in [docs/PORTING.md](docs/PORTING.md).
 
@@ -45,13 +59,34 @@ Differences from Bedrock Edition and Java-only features that could not be ported
 | Toggle info lines | `H` |
 | Toggle all overlays | (unassigned, toggle in the config screen) |
 | Shape manager / shape editor | (unassigned) |
+| Preview container contents | `Alt` (hold) |
 
 Each overlay and info line can have its own hotkey.
 Use `/minihud help` to list the commands.
 
 In singleplayer (or when hosting a world), TPS, mob count,
 generated dungeon spawners, and structure data are taken from the integrated server. In multiplayer,
-it works within the data received by the client.
+it works within the data received by the client (and the data MiniHUD-Server sends).
+
+## Server-side mod (MiniHUD-Server)
+
+A mod for Bedrock Dedicated Server (LeviLamina), like Servux for the Java mod (`server/`).
+With it on the server, the client also gets this data in multiplayer:
+
+| Data | Used by |
+|---|---|
+| `stats` | Server TPS / MSPT, mob counts, server entity and chunk counts, the total world time |
+| `target` | Server-side values of the looked-at block / entity (effects, bee count, furnace experience, cure time, panda genes, ...), the sculk warning level, the weather time left |
+| `structures` | Structure ranges and hardcoded spawn areas (HSA) |
+| `villagers` | The villager info overlay (enchanted book prices, cure times) |
+| `villages` | The village overlay and the job site / bed lines |
+
+- The data goes through a LeviLamina custom packet (`minihud:data`, optional):
+  connecting and playing are not affected when only one side has the mod.
+- The settings are in `mods/MiniHUD-Server/config/config.json`: each feature on / off,
+  OP only (`requireOp`), the max distance of the looked-at target (`maxTargetDistance`)
+  and the max structure range in chunks (`maxStructureRange`).
+- `/minihud server` on the client shows the connection state.
 
 ## Building
 
@@ -67,10 +102,27 @@ xmake
 
 The output is placed in `bin/MiniHUD/`.
 
+The server-side mod is a separate project that uses the server SDK:
+
+```powershell
+cd server
+```
+
+```powershell
+xmake f -P . -y
+```
+
+```powershell
+xmake -P .
+```
+
+The output is placed in `server/bin/MiniHUD-Server/`. Copy the folder into the server's `mods/`.
+
 ## License
 
 **LGPL-3.0-only** ([LICENSE](LICENSE), [COPYING](COPYING)). The same license as the original MiniHUD / malilib.
 Code taken from BetterF3-Bedrock (MIT) keeps its MIT notice in the relevant file headers.
+The bundled Noto Sans JP font is under the SIL Open Font License 1.1 (`assets/fonts/`).
 See [NOTICE.md](NOTICE.md) for the full attribution list.
 
 Minecraft is a trademark of Mojang Studios. This project is not affiliated with Mojang / Microsoft.

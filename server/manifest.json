@@ -1,0 +1,9 @@
+{
+    "name": "${modName}",
+    "entry": "${modFile}",
+    "version": "${modVersion}",
+    "type": "native",
+    "platform": "${modPlatform}",
+    "description": "MiniHUD-Server: sends server-side data to the MiniHUD client mod (like Servux)",
+    "author": "Noyn"
+}
