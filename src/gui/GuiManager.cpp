@@ -7,6 +7,8 @@
 #include "ll/api/service/TargetedBedrock.h"
 
 #include "mc/client/game/ClientInstance.h"
+#include "mc/deps/application/AppPlatform.h"
+#include "mc/deps/input/PointerType.h"
 
 #include "config/ConfigStorage.h"
 #include "config/Configs.h"
@@ -29,6 +31,17 @@ LL_TYPE_INSTANCE_HOOK(MiniHudGrabMouseHook, ll::memory::HookPriority::Normal, Cl
     if (!gAllowGrab) return;
     origin();
 }
+
+namespace {
+// Grabbing the mouse in game play also hides the pointer, and releasing it
+// does not show it again: show it (the arrow) while a MiniHUD screen is open.
+void showPointer() {
+    auto app = ll::service::getAppPlatform();
+    if (!app) return;
+    app->setMousePointerType(Bedrock::Input::PointerType::Arrow);
+    app->showMousePointer();
+}
+} // namespace
 
 GuiManager& GuiManager::get() {
     static GuiManager instance;
@@ -54,6 +67,7 @@ void GuiManager::open(std::unique_ptr<Screen> s) {
     if (first) {
         gAllowGrab = false;
         if (auto ci = ll::service::getClientInstance()) ci->releaseMouse();
+        showPointer();
     }
 }
 
