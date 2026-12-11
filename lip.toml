@@ -15,3 +15,8 @@ preserve = ["mods/MiniHUD/config/minihud.json", "mods/MiniHUD/config/worlds/"]
 
 [variants."".deps]
 "github.com/LiteLDev/LeviLamina" = "26.60.*"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://github.com/liNoyn/MiniHUD/releases/download/v{{version}}/MiniHUD-{{version}}.zip"]
+place = [{ src = "MiniHUD/", dest = "mods/MiniHUD/" }]
