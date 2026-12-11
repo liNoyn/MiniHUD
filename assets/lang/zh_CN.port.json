@@ -282,5 +282,9 @@
   "minihud.config.comment.lodestonetooltips": "添加磁石指南针的维度与方块位置信息\n\n§6移植版：§r指南针向服务器询问后（或在单人游戏中）才能知道位置",
   "minihud.config.comment.itemmodeltooltips": "添加自定义物品模型标识符提示\n默认情况下，仅显示不属于原版命名空间的内容。\n\n§6移植版：§r基岩版没有物品模型：显示物品标识符（及附加值）",
   "minihud.config.comment.shulkerdisplayenderchest": "启用末影箱预览（类似潜影盒预览）\n\n§6移植版：§r仅限单人游戏（客户端不知道末影箱的内容）",
-  "minihud.gui.label.language_auto": "自动（游戏）"
+  "minihud.gui.label.language_auto": "自动（游戏）",
+  "minihud.info_line.name.infogoattype": "山羊类型",
+  "minihud.info_line.comment.infogoattype": "显示所注视的山羊是尖叫山羊还是普通山羊\n\n无需服务端模组",
+  "minihud.info_line.goat_type.screaming": "山羊：§6尖叫山羊§r",
+  "minihud.info_line.goat_type.normal": "山羊：普通"
 }

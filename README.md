@@ -33,6 +33,8 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
   and the experience, weather, speed (horizontal / vertical), sculk warning level, bee count, comparator output,
   furnace experience, effects, horse stats, panda genes, dolphin drying and copper golem aging info lines.
   Server-side values are shown in singleplayer / when hosting, or on servers with MiniHUD-Server.
+- **Goat type (an addition of this port)**: shows whether the looked-at goat is a screaming goat
+  or a normal one. Works on any server, without MiniHUD-Server.
 - **Villages (an addition of this port)**: village bounds, bed / job site / meeting point (bell) POIs,
   and the villager, golem, cat and POI counts. Lines from the villagers to the job sites
   (and optionally beds) they claimed, with the looked-at pair highlighted.

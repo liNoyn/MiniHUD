@@ -93,6 +93,7 @@ std::array<InfoLineToggle, static_cast<std::size_t>(InfoLine::COUNT)>& infoLines
         {"infoEntityHomePos", false, 57},
         {"infoDolphinTreasure", false, 58},
         {"infoEntityCopperAging", false, 59},
+        {"infoGoatType", false, 60},
     }};
     return lines;
 }

@@ -79,6 +79,7 @@ enum class InfoLine {
     ENTITY_HOME_POS,
     DOLPHIN_TREASURE,
     ENTITY_COPPER_AGING,
+    GOAT_TYPE,
     COUNT
 };
 

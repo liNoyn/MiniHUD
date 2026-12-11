@@ -60,6 +60,10 @@ position**, **dolphin treasure** and **copper golem aging**.
 
 Not ported: the Servux status line (Java only).
 
+Added by this port: **goat type** (`infoGoatType`), screaming or normal, from the
+looked-at goat's `variant` (1 = screaming). It is synced actor data, so it works
+on any server.
+
 ## Overlays
 
 | Renderer | Bedrock behaviour |

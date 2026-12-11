@@ -549,5 +549,9 @@
   "minihud.gui.label.cycle_hint": "Click for the next value, right click for the previous one",
   "minihud.gui.label.reset_hint": "Reset to the default",
   "minihud.gui.label.no_matches": "No settings match.",
-  "minihud.gui.label.language_auto": "Auto (game)"
+  "minihud.gui.label.language_auto": "Auto (game)",
+  "minihud.info_line.name.infogoattype": "Goat Type",
+  "minihud.info_line.comment.infogoattype": "Show whether the looked-at goat is a screaming goat or a normal one\n\nWorks without the server mod.",
+  "minihud.info_line.goat_type.screaming": "Goat: §6Screaming§r",
+  "minihud.info_line.goat_type.normal": "Goat: Normal"
 }

@@ -1065,6 +1065,16 @@ void InfoLines::addLine(InfoLine type) {
         break;
     }
 
+    case InfoLine::GOAT_TYPE: {
+        // goat.json: "goat_default" is variant 0, "goat_screamer" variant 1.
+        // The variant is synced actor data, so no server mod is needed.
+        if (hit.mType != HitResultType::Entity) break;
+        if (Actor* target = hit.getEntity(); target && target->getTypeName() == "minecraft:goat") {
+            addLine(tr(target->getVariant() == 1 ? "minihud.info_line.goat_type.screaming" : "minihud.info_line.goat_type.normal"));
+        }
+        break;
+    }
+
     case InfoLine::COUNT: break;
     }
 }
