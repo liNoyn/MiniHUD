@@ -17,7 +17,8 @@ Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向
 2. [使い方](#使い方)
 3. [サーバー側 MOD (MiniHUD-Server)](#サーバー側-mod-minihud-server)
 4. [ビルド](#ビルド)
-5. [ライセンス](#ライセンス)
+5. [謝辞](#謝辞)
+6. [ライセンス](#ライセンス)
 
 ## 機能
 
@@ -119,6 +120,17 @@ xmake -P .
 ```
 
 成果物は `server/bin/MiniHUD-Server/` に出力されます。BDS の `mods/` にフォルダーごとコピーしてください。
+
+## 謝辞
+
+- **masa (maruohon) 氏**: 移植元の [MiniHUD](https://github.com/maruohon/minihud) と [malilib](https://github.com/maruohon/malilib) を作ってくださいました。
+- **sakura-ryoko 氏と [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) のコントリビューターの皆さん**: 1.21 の機能と、日本語・中国語・韓国語の翻訳 (MiniHUD と malilib の翻訳者の皆さん) を使わせていただきました。
+- **[LiteLDev](https://github.com/LiteLDev)**: LeviLamina とビルドツール。
+- **amatouhake 氏** ([Lamium](https://github.com/amatouhake/Lamium)) と **ch1-k-mc 氏** ([BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock)): ワールドと HUD の描画方法の土台にさせていただきました。
+- **Google**: [Noto Sans JP](https://github.com/google/fonts/tree/main/ofl/notosansjp) フォント。
+- [CoralFans](https://github.com/CoralFans-Dev/CoralFans)、[trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll)、[BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface)、[BedrockTools](https://github.com/QYCottage/BedrockTools)、[Tessera](https://github.com/AFAlimru/Tessera)、[ModMenuBE](https://github.com/AFAlimru/ModMenuBE)、[Praxis](https://github.com/LHolo/praxis) の作者の皆さん: 統合版の挙動や UI の参考にさせていただきました。
+
+各プロジェクトから何を使ったかは [NOTICE.md](NOTICE.md) を参照してください。
 
 ## ライセンス
 
