@@ -33,13 +33,16 @@
 #include "mc/network/LoopbackPacketSender.h"
 #include "mc/network/MinecraftPacketIds.h"
 #include "mc/network/Packet.h"
+#include "mc/network/packet/AvailableCommandsPacket.h"
 #include "mc/network/packet/CommandRequestPacket.h"
 #include "mc/network/packet/CommandRequestPacketPayload.h"
 #include "mc/network/packet/TextPacket.h"
+#include "mc/server/commands/CommandFlag.h"
 #include "mc/server/commands/CommandOrigin.h"
 #include "mc/server/commands/CommandOutput.h"
 #include "mc/server/commands/CommandPermissionLevel.h"
 #include "mc/server/commands/CommandRawText.h"
+#include "mc/server/commands/CommandRegistry.h"
 
 #include "net/ServerLink.h"
 #include "config/ConfigStorage.h"
@@ -173,12 +176,68 @@ bool tryRegister() {
 
 } // namespace
 
-// Chat text of a message ("/minihud ..." with cheats off never leaves the
-// client: it refuses commands itself, so ".minihud ..." is also accepted).
+// Chat text of a message (".minihud ..." is also accepted as a fallback).
 std::optional<std::string> chatMessage(::Packet const& packet) {
     if (packet.getId() != MinecraftPacketIds::Text) return std::nullopt;
     auto const& body = static_cast<::TextPacket const&>(packet).mBody;
     return std::visit([](auto const& m) -> std::string { return m.mMessage; }, *body);
+}
+
+// Inject /minihud as a NotCheat remote command when the client loads
+// AvailableCommandsPacket from the server (integrated or dedicated).
+// This allows /minihud to work with tab completion even in worlds with
+// cheats disabled and on non-OP multiplayer servers; the outgoing
+// CommandRequestPacket is intercepted locally in MiniHudSendToServerHook.
+LL_TYPE_INSTANCE_HOOK(
+    MiniHudLoadRemoteCommandsHook,
+    ll::memory::HookPriority::Normal,
+    CommandRegistry,
+    &CommandRegistry::loadRemoteCommands,
+    void,
+    ::AvailableCommandsPacket const& packet
+) {
+    auto& commands = const_cast<::AvailableCommandsPacket&>(packet).mCommands.get();
+    bool  exists   = false;
+    AvailableCommandsPacketPayload::CommandData const* templateCmd = nullptr;
+    for (auto const& c : commands) {
+        if (c.name.get() == "minihud") {
+            exists = true;
+            break;
+        }
+        if (c.name.get() == "me") templateCmd = &c;
+    }
+    if (!exists && !commands.empty()) {
+        if (!templateCmd) templateCmd = &commands.front();
+        AvailableCommandsPacketPayload::CommandData entry(*templateCmd);
+        entry.name        = "minihud";
+        entry.description = "MiniHUD";
+        entry.flags       = static_cast<ushort>(CommandFlagValue::NotCheat);
+        entry.permission  = CommandPermissionLevel::Any;
+        entry.aliasEnum   = -1;
+        entry.chainedSubcommandIndexes->clear();
+
+        // Keep an optional raw-text / message overload (from /me when present)
+        // plus a zero-arg overload for opening the config screen with `/minihud`.
+        auto& overloads = entry.overloads.get();
+        if (templateCmd->name.get() == "me" && !overloads.empty()) {
+            overloads.resize(1);
+            if (!overloads[0].params->empty()) {
+                overloads[0].params.get()[0].name     = "args";
+                overloads[0].params.get()[0].optional = true;
+            }
+        } else {
+            overloads.clear();
+            AvailableCommandsPacketPayload::OverloadData emptyOv{};
+            emptyOv.isChaining = false;
+            overloads.push_back(std::move(emptyOv));
+        }
+
+        commands.push_back(entry);
+        origin(packet);
+        commands.pop_back();
+        return;
+    }
+    origin(packet);
 }
 
 LL_TYPE_INSTANCE_HOOK(
@@ -232,13 +291,16 @@ bool install() {
         gListeners.push_back(bus.emplaceListener<ll::event::ClientStartJoinLevelEvent>([](ll::event::ClientStartJoinLevelEvent&) { tryRegister(); }));
         gListeners.push_back(bus.emplaceListener<ll::event::ClientJoinLevelEvent>([](ll::event::ClientJoinLevelEvent&) { tryRegister(); }));
     }
-    return MiniHudSendToServerHook::hook() == 0;
+    bool const remoteHook = MiniHudLoadRemoteCommandsHook::hook() == 0;
+    bool const packetHook = MiniHudSendToServerHook::hook() == 0;
+    return remoteHook && packetHook;
 }
 
 void uninstall() {
     auto& bus = ll::event::EventBus::getInstance();
     for (auto& l : gListeners) bus.removeListener(l);
     gListeners.clear();
+    MiniHudLoadRemoteCommandsHook::unhook();
     MiniHudSendToServerHook::unhook();
 }
 

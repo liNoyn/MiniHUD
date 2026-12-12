@@ -50,7 +50,7 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
 - **Languages**: English, Japanese, Chinese (simplified / traditional) and Korean. Follows the game language
   by default; switch it with "Language" in the config screen.
 - **`/minihud` command** (client-side): open the screen, view and change settings.
-  In worlds without cheats, where `/` commands can't be used, type `.minihud ...` in the chat.
+  Works even in worlds with cheats disabled (`.minihud ...` in chat is also accepted as a fallback).
 
 Differences from Bedrock Edition and Java-only features that could not be ported are summarized in [docs/PORTING.md](docs/PORTING.md).
 

@@ -50,7 +50,7 @@ masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/min
 - **语言**：English、日本語、简体中文 / 繁體中文与 한국어。默认跟随游戏语言；
   可在配置界面的“Language”中切换。
 - **`/minihud` 命令**（客户端）：打开界面、查看与修改设置。
-  在未开启作弊、无法使用 `/` 命令的世界中，可在聊天中输入 `.minihud ...`。
+  即使在未开启作弊的世界中也可直接使用（聊天中输入 `.minihud ...` 也仍作为备用方式支持）。
 
 与基岩版的差异以及无法移植的 Java 版独有功能，汇总在 [docs/PORTING.md](docs/PORTING.md) 中。
 
