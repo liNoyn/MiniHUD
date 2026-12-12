@@ -4,7 +4,7 @@
 
 # MiniHUD for LeviLamina
 
-**Version 0.1.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.2.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/minihud)** 的非官方移植，面向 Minecraft 基岩版 26.60 的 LeviLamina 客户端。
 

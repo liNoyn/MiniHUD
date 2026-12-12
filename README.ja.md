@@ -4,7 +4,7 @@
 
 # MiniHUD for LeviLamina
 
-**Version 0.1.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.2.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa (maruohon) 氏の Java 版 MOD **[MiniHUD](https://github.com/maruohon/minihud)** を、
 Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向けに移植したものです。

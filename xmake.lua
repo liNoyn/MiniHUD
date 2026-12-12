@@ -3,7 +3,7 @@ set_license("LGPL-3.0-only")
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-local miniHudVersion = "0.1.0"
+local miniHudVersion = "0.2.0"
 
 -- MiniHUD is a client-side mod (like the original). The option is kept
 -- because LeviBuildScript's link/pack rules read it; "client" is the only
