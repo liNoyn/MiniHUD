@@ -300,7 +300,8 @@ void ShapeBlocky::fromJson(nlohmann::json const& obj) {
 
 ShapeCircleBase::ShapeCircleBase(ShapeType type, Color4f color, double radius) : ShapeBlocky(type, color) { setRadius(radius); }
 
-void ShapeCircleBase::initAt(DVec3 const& p) { setCenter(p); }
+// Java: a new shape starts at the middle of the block; moveTo() keeps the exact position.
+void ShapeCircleBase::initAt(DVec3 const& p) { setCenter({std::floor(p.x) + 0.5, std::floor(p.y), std::floor(p.z) + 0.5}); }
 
 void ShapeCircleBase::setCenter(DVec3 const& c) {
     mCenter = c;

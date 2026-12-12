@@ -92,7 +92,7 @@ IntegerConfig SPAWNER_SCAN_RADIUS("spawnerScanChunkRadius", 8, 1, 32);
 IntegerConfig DEBUG_RENDERER_RADIUS("debugRendererRadius", 8, 1, 32);
 BooleanConfig BIOME_OVERLAY_FIXED("biomeOverlayFixed", false);
 IntegerConfig BIOME_OVERLAY_RANGE("biomeOverlayRange", 4, 0, 32);
-IntegerConfig BIOME_OVERLAY_RANGE_VERTICAL("biomeOverlayRangeVertical", 2, 0, 32);
+IntegerConfig BIOME_OVERLAY_RANGE_VERTICAL("biomeOverlayRangeVertical", 0, 0, 32);
 BooleanConfig BIOME_OVERLAY_SINGLE_COLOR("biomeOverlaySingleColor", true);
 BooleanConfig CONDUIT_RANGE_OVERLAY_RENDER_OUTLINES("conduitRangeOverlayOutlines", false);
 BooleanConfig CONDUIT_RANGE_OVERLAY_RENDER_THROUGH("conduitRangeOverlayThrough", false);
