@@ -355,29 +355,79 @@ bool buildSubChunk(BlockSource& world, int cx, int cy, int cz, int minY, int max
 
 // RenderUtils.renderInsetQuad() + renderBiomeBorderFakeLines()
 void renderInsetQuad(OverlayRendererBiomeBorders::Quad const& q, double inset, Color4f const& color, DVec3 const& cam, VertexBuilder& quads, VertexBuilder& lines) {
-    double const x = q.x - cam.x, y = q.y - cam.y, z = q.z - cam.z;
+    double const minX = q.x - cam.x, minY = q.y - cam.y, minZ = q.z - cam.z;
     double const w = q.width, h = q.height;
+    double       lx0 = minX, ly0 = minY, lz0 = minZ;
+    double       lx1 = minX, ly1 = minY, lz1 = minZ;
     DVec3        c[4];
+
+    // Inward-facing quad winding matching Java RenderUtils.renderInsetQuad(),
+    // paired with back-face culling so only one side of each border is drawn.
     switch (q.side) {
-    case Direction::NORTH: c[0] = {x, y, z + inset}, c[1] = {x + w, y, z + inset}, c[2] = {x + w, y + h, z + inset}, c[3] = {x, y + h, z + inset}; break;
-    case Direction::SOUTH: c[0] = {x, y, z + 1 - inset}, c[1] = {x + w, y, z + 1 - inset}, c[2] = {x + w, y + h, z + 1 - inset}, c[3] = {x, y + h, z + 1 - inset}; break;
-    case Direction::DOWN: c[0] = {x, y + inset, z}, c[1] = {x + w, y + inset, z}, c[2] = {x + w, y + inset, z + h}, c[3] = {x, y + inset, z + h}; break;
-    case Direction::UP: c[0] = {x, y + 1 - inset, z}, c[1] = {x + w, y + 1 - inset, z}, c[2] = {x + w, y + 1 - inset, z + h}, c[3] = {x, y + 1 - inset, z + h}; break;
-    case Direction::WEST: c[0] = {x + inset, y, z}, c[1] = {x + inset, y, z + w}, c[2] = {x + inset, y + h, z + w}, c[3] = {x + inset, y + h, z}; break;
-    case Direction::EAST:
-    default: c[0] = {x + 1 - inset, y, z}, c[1] = {x + 1 - inset, y, z + w}, c[2] = {x + 1 - inset, y + h, z + w}, c[3] = {x + 1 - inset, y + h, z}; break;
+    case Direction::WEST: {
+        double const px = minX + inset;
+        c[0] = {px, minY, minZ}, c[1] = {px, minY + h, minZ}, c[2] = {px, minY + h, minZ + w}, c[3] = {px, minY, minZ + w};
+        lx0 = lx1 = px, ly1 = minY + h, lz1 = minZ + w;
+        break;
     }
+    case Direction::EAST: {
+        double const px = minX + 1.0 - inset;
+        c[0] = {px, minY, minZ}, c[1] = {px, minY, minZ + w}, c[2] = {px, minY + h, minZ + w}, c[3] = {px, minY + h, minZ};
+        lx0 = lx1 = px, ly1 = minY + h, lz1 = minZ + w;
+        break;
+    }
+    case Direction::NORTH: {
+        double const pz = minZ + inset;
+        c[0] = {minX, minY, pz}, c[1] = {minX + w, minY, pz}, c[2] = {minX + w, minY + h, pz}, c[3] = {minX, minY + h, pz};
+        lz0 = lz1 = pz, lx1 = minX + w, ly1 = minY + h;
+        break;
+    }
+    case Direction::SOUTH: {
+        double const pz = minZ + 1.0 - inset;
+        c[0] = {minX, minY, pz}, c[1] = {minX, minY + h, pz}, c[2] = {minX + w, minY + h, pz}, c[3] = {minX + w, minY, pz};
+        lz0 = lz1 = pz, lx1 = minX + w, ly1 = minY + h;
+        break;
+    }
+    case Direction::DOWN: {
+        double const py = minY + inset;
+        c[0] = {minX, py, minZ}, c[1] = {minX, py, minZ + h}, c[2] = {minX + w, py, minZ + h}, c[3] = {minX + w, py, minZ};
+        ly0 = ly1 = py, lx1 = minX + w, lz1 = minZ + h;
+        break;
+    }
+    case Direction::UP:
+    default: {
+        double const py = minY + 1.0 - inset;
+        c[0] = {minX, py, minZ}, c[1] = {minX + w, py, minZ}, c[2] = {minX + w, py, minZ + h}, c[3] = {minX, py, minZ + h};
+        ly0 = ly1 = py, lx1 = minX + w, lz1 = minZ + h;
+        break;
+    }
+    }
+
     for (auto const& v : c) quads.posColor(v.x, v.y, v.z, color);
+
+    // Java RenderUtils.renderBiomeBorderFakeLines(): end lines plus 1-block
+    // horizontal lines across the height, hiding the 16-block sub-chunk seams.
     Color4f const lineColor = color.withAlpha(1.f);
-    for (int i = 0; i < 4; ++i) {
-        DVec3 const& a = c[i];
-        DVec3 const& b = c[(i + 1) & 3];
-        lines.posColor(a.x, a.y, a.z, lineColor);
-        lines.posColor(b.x, b.y, b.z, lineColor);
+    auto emitLine = [&](double ax, double ay, double az, double bx, double by, double bz) {
+        lines.posColor(ax, ay, az, lineColor);
+        lines.posColor(bx, by, bz, lineColor);
+    };
+    if (axisOf(q.side) == Axis::Y) {
+        emitLine(lx0, ly0, lz0, lx0, ly1, lz1);
+        emitLine(lx1, ly0, lz0, lx1, ly1, lz1);
+        for (int dz = 0; dz <= q.height; ++dz) {
+            emitLine(lx0, ly0, lz0 + dz, lx1, ly1, lz0 + dz);
+        }
+    } else {
+        emitLine(lx0, ly0, lz0, lx0, ly1, lz0);
+        emitLine(lx1, ly0, lz1, lx1, ly1, lz1);
+        for (int dy = 0; dy <= q.height; ++dy) {
+            emitLine(lx0, ly0 + dy, lz0, lx1, ly0 + dy, lz1);
+        }
     }
 }
 
-constexpr int kSubChunksPerUpdate = 12;
+constexpr int kSubChunksPerUpdate = 32;
 
 } // namespace
 
@@ -398,7 +448,7 @@ void OverlayRendererBiomeBorders::clear() {
 bool OverlayRendererBiomeBorders::needsUpdate(OverlayContext const& ctx) {
     if (mNeedsUpdate || ctx.dimension != mDimension) return true;
     // More sub chunks to build: soon. Only unloaded ones left: now and then.
-    if (mHasPending && nowMs() - mLastPendingTry > (mPendingBuildable ? 100 : 2000)) return true;
+    if (mHasPending && nowMs() - mLastPendingTry > (mPendingBuildable ? 40 : 2000)) return true;
     BPos const& p = ctx.entityBlockPos;
     return std::abs(p.x - mLastUpdatePos.x) > 16 || std::abs(p.y - mLastUpdatePos.y) > 16 || std::abs(p.z - mLastUpdatePos.z) > 16;
 }
@@ -455,7 +505,7 @@ void OverlayRendererBiomeBorders::update(DVec3 const& cam, OverlayContext const&
     mLastPendingTry = nowMs();
 
     startBuffers();
-    constexpr double inset = 0.002;
+    constexpr double inset = 0.0005;
     for (int cz = mCenter->z - range; cz <= mCenter->z + range; ++cz) {
         for (int cx = mCenter->x - range; cx <= mCenter->x + range; ++cx) {
             for (int cy = minCY; cy <= maxCY; ++cy) {

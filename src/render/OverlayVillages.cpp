@@ -135,6 +135,7 @@ void tickVillages(OverlayContext const& ctx) {
 bool OverlayRendererVillages::shouldRender() const { return minihud::isEnabled(Renderer::VILLAGES); }
 
 bool OverlayRendererVillages::needsUpdate(OverlayContext const&) {
+    if (mNeedsUpdate) return true;
     std::lock_guard lock(gMutex);
     return gGeneration != mGeneration;
 }

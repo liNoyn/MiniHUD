@@ -216,6 +216,7 @@ public:
     };
 
     std::string saveId() const override { return ""; }
+    bool        useCulling() const override { return true; }
     bool        shouldRender() const override;
     bool        needsUpdate(OverlayContext const& ctx) override;
     void        update(DVec3 const& cameraPos, OverlayContext const& ctx) override;

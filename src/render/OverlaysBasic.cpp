@@ -175,14 +175,14 @@ void OverlayRendererBlockGrid::update(DVec3 const& cam, OverlayContext const& ct
                                 break;
                             }
                         }
-                        // (MiniHUD checks both groups; a position matching both is drawn twice)
-                        for (Direction side : kHorizontalDirections) {
-                            if (!world::isAir(world, p.offset(side))) {
-                                renderBlockPosEdgeLines(p, 0.001, color, cam, mLineBuilder);
-                                break;
+                        if (!found) {
+                            for (Direction side : kHorizontalDirections) {
+                                if (!world::isAir(world, p.offset(side))) {
+                                    renderBlockPosEdgeLines(p, 0.001, color, cam, mLineBuilder);
+                                    break;
+                                }
                             }
                         }
-                        (void)found;
                     }
                 }
             }
@@ -246,8 +246,8 @@ void OverlayRendererSlimeChunks::update(DVec3 const& cam, OverlayContext const& 
 
     int const     centerX    = ctx.entityBlockPos.x >> 4;
     int const     centerZ    = ctx.entityBlockPos.z >> 4;
-    Color4f const colorLines = config::Colors::SLIME_CHUNKS_OVERLAY_COLOR.getColor();
-    Color4f const colorSides = colorLines.withAlpha(colorLines.a / 6);
+    Color4f const colorSides = config::Colors::SLIME_CHUNKS_OVERLAY_COLOR.getColor();
+    Color4f const colorLines = colorSides.withAlpha(1.f);
     int           r          = config::Generic::SLIME_CHUNK_OVERLAY_RADIUS.getIntegerValue();
     if (r == -1) r = ctx.renderDistanceChunks;
     int const topY = static_cast<int>(std::floor(mTopY));

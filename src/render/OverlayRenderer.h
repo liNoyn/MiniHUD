@@ -67,7 +67,15 @@ public:
     // Drawn without the depth test (malilib's renderThrough), so the
     // overlay shows through blocks.
     [[nodiscard]] virtual bool renderThrough() const { return mRenderThrough; }
-    void                       setRenderThrough(bool v) { mRenderThrough = v; }
+    void                       setRenderThrough(bool v) {
+        if (mRenderThrough != v) {
+            mRenderThrough = v;
+            setNeedsUpdate();
+        }
+    }
+    // Back-face culling for overlays whose quads already face one way
+    // (malilib's useCulling, e.g. OverlayRendererBiomeBorders).
+    [[nodiscard]] virtual bool useCulling() const { return false; }
 
     [[nodiscard]] VertexBuilder const& quads() const { return mQuadBuilder; }
     [[nodiscard]] VertexBuilder const& lines() const { return mLineBuilder; }
