@@ -2,6 +2,16 @@
 #include "input/InputHandler.h"
 
 #include <algorithm>
+#include <array>
+#include <chrono>
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/client/ClientExitLevelEvent.h"
@@ -32,6 +42,40 @@ float guiScale() {
     return s > 0 ? s : 1.f;
 }
 
+std::array<std::int64_t, 256> gLastDown{}; // ms of the last down / repeat event
+
+std::int64_t nowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+// IME keys (Hankaku/Zenkaku, Kana, Kanji ...): Windows sends their down
+// without an up, so they can't be tracked as held.
+bool isImeKey(int vk) { return (vk >= 0x15 && vk <= 0x1A) || vk == VK_PROCESSKEY || (vk >= 0xF0 && vk <= 0xF6); }
+
+// The up event of a key is lost when the window loses the focus while it is
+// held (Alt+Tab ...). Such a key would count as an extra key for good and
+// block every combination, so keys that are not really held are dropped.
+// Recent events count too: GetAsyncKeyState can miss a key taken by a global
+// shortcut.
+void dropStaleKeys(int current, bool down) {
+    std::int64_t const t = nowMs();
+    std::erase_if(gPressed, [&](int vk) {
+        std::int64_t const age = vk >= 0 && vk < 256 ? t - gLastDown[vk] : 0;
+        if (vk == current) {
+            // A down long after the last one is a new press, not a repeat
+            // (the repeat delay is 1 s at most).
+            if (!down || age < 1200) return false;
+        } else if (age < 700 || (GetAsyncKeyState(vk) & 0x8000) != 0) {
+            return false;
+        }
+        for (KeyBind* kb : config::allKeyBinds()) {
+            if (std::find(kb->keys().begin(), kb->keys().end(), vk) != kb->keys().end()) kb->reset();
+        }
+        return true;
+    });
+}
+
 bool dispatchKeyBinds(int vk, bool down) {
     bool const ingame    = isInGame() && !gui::GuiManager::get().isOpen();
     bool const guiOpen   = gui::GuiManager::get().isOpen() || !isInGame();
@@ -51,7 +95,13 @@ bool dispatchKeyBinds(int vk, bool down) {
 void onKey(ll::event::KeyInputEvent& e) {
     int const  vk   = keys::normalize(e.keyCode());
     bool const down = e.isDown();
+    if (isImeKey(vk)) {
+        if (gui::GuiManager::get().isOpen()) e.cancel();
+        return;
+    }
+    dropStaleKeys(vk, down);
     bool const held = std::find(gPressed.begin(), gPressed.end(), vk) != gPressed.end();
+    if (down && vk >= 0 && vk < 256) gLastDown[vk] = nowMs();
     bool const repeat = down && held;
 
     if (down && !held) gPressed.push_back(vk);
