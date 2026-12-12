@@ -218,10 +218,12 @@ from chat closes the chat screen first (only when the game has not already
 scheduled closing it: a second close would also remove the HUD screen).
 
 `/minihud` (client side, see `/minihud help`) is a port addition for opening
-the screens and changing options from chat. In worlds with cheats off the
-Bedrock client refuses `/` commands before they are sent, so the same command
-can be typed as `.minihud ...` (a chat message starting with `.minihud` is
-handled by the mod and not sent). Some names exist both as a renderer toggle and
+the screens and changing options from chat. It is injected into the client
+`CommandRegistry` as a `NotCheat` command when `AvailableCommandsPacket` is
+loaded, and its outgoing `CommandRequestPacket` is intercepted locally so
+`/minihud` works even in worlds with cheats off and on non-OP servers.
+`.minihud ...` in chat is also accepted as a fallback (handled locally and not
+sent). Some names exist both as a renderer toggle and
 as a color (`blockGrid`, `debugWater`, ...): `set` / `toggle` / `get` / `reset`
 use the option that accepts the value (the boolean one for `true` / `false`).
 
