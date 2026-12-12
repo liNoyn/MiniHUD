@@ -284,6 +284,18 @@ void ShapeEditorScreen::init() {
         };
         add<ColorIndicator>(Rect{vx + vw - kH, ry, kH, kH}, [&s] { return s.getColor().intValue; });
     }
+    cycleRow(
+        tr("minihud.label.shapes.render_through"),
+        [&s] { return onOff(s.renderThrough()); },
+        [&s](MouseButton) { s.setRenderThrough(!s.renderThrough()); }
+    );
+    if (dynamic_cast<shape::ShapeBlocky*>(&s) || dynamic_cast<shape::ShapeLineBlock*>(&s)) {
+        cycleRow(
+            tr("minihud.label.shapes.render_lines"),
+            [&s] { return onOff(s.shouldRenderLines()); },
+            [&s](MouseButton) { s.toggleRenderLines(); }
+        );
+    }
 
     // Circle based shapes (circle, square, rhombus, spheres)
     if (auto* c = dynamic_cast<shape::ShapeCircleBase*>(&s)) {

@@ -135,6 +135,13 @@ void ShapeBase::setShapeEnabled(bool e) {
     if (e) markDirty();
 }
 
+void ShapeBase::setRenderLines(bool v) {
+    if (mRenderLines != v) {
+        mRenderLines = v;
+        markDirty();
+    }
+}
+
 bool ShapeBase::isEnabled() const { return BaseOverlayRenderer::isEnabled() && minihud::isEnabled(Renderer::SHAPE_RENDERER); }
 
 std::vector<std::string> ShapeBase::getWidgetHoverLines() const {
@@ -146,6 +153,7 @@ nlohmann::json ShapeBase::toJson() const {
     obj["type"]          = shapeTypeId(mType);
     obj["color"]         = mColor.intValue;
     obj["enabled"]       = mEnabled;
+    obj["render_lines"]  = mRenderLines;
     obj["display_name"]  = mDisplayName;
     obj["layers"]        = mLayerRange.toJson();
     return obj;
@@ -155,6 +163,7 @@ void ShapeBase::fromJson(nlohmann::json const& obj) {
     BaseOverlayRenderer::fromJson(obj);
     if (obj.contains("color") && obj["color"].is_number()) mColor = Color4f::fromColor(obj["color"].get<std::uint32_t>());
     mEnabled     = obj.value("enabled", true);
+    mRenderLines = obj.value("render_lines", false);
     mDisplayName = obj.value("display_name", shapeTypeDisplayName(mType));
     if (obj.contains("layers")) mLayerRange.fromJson(obj["layers"]);
     markDirty();
@@ -263,7 +272,10 @@ void ShapeBlocky::update(DVec3 const& cam, render::OverlayContext const& ctx) {
                     case ShapeRenderType::INNER_EDGE: draw = nIn && !isShell(nx, ny, nz); break;
                     default: draw = !nIn || !isShell(nx, ny, nz); break; // FULL_BLOCK
                     }
-                    if (draw) render::renderBlockPosSideQuad(pos, dir, 0.0, mColor, cam, mQuadBuilder);
+                    if (draw) {
+                        render::renderBlockPosSideQuad(pos, dir, 0.0, mColor, cam, mQuadBuilder);
+                        if (mRenderLines) render::renderBlockPosSideQuadLines(pos, dir, 0.0, mColor.withAlpha(1.f), cam, mLineBuilder);
+                    }
                 }
             }
         }
@@ -288,7 +300,7 @@ void ShapeBlocky::fromJson(nlohmann::json const& obj) {
 
 ShapeCircleBase::ShapeCircleBase(ShapeType type, Color4f color, double radius) : ShapeBlocky(type, color) { setRadius(radius); }
 
-void ShapeCircleBase::initAt(DVec3 const& p) { setCenter({std::floor(p.x) + 0.5, std::floor(p.y), std::floor(p.z) + 0.5}); }
+void ShapeCircleBase::initAt(DVec3 const& p) { setCenter(p); }
 
 void ShapeCircleBase::setCenter(DVec3 const& c) {
     mCenter = c;
@@ -319,7 +331,6 @@ void ShapeCircleBase::updateEffectiveCenter() {
     case BlockSnap::CORNER: mEffectiveCenter = {std::floor(c.x), std::floor(c.y), std::floor(c.z)}; break;
     default: mEffectiveCenter = c; break;
     }
-    mCenter = mEffectiveCenter; // like Java, the snapped center becomes the center
     markDirty();
 }
 
@@ -1159,10 +1170,12 @@ void ShapeLineBlock::update(DVec3 const& cam, render::OverlayContext const& ctx)
     add(end);
 
     // renderBlockPositions(): the sides not next to another line block
+    Color4f const lineColor = mColor.withAlpha(1.f);
     for (BPos const& pos : positions) {
         for (Direction dir : kAllDirections) {
             if (positions.contains({pos.x + xOffset(dir), pos.y + yOffset(dir), pos.z + zOffset(dir)})) continue;
             render::renderBlockPosSideQuad(pos, dir, 0.0, mColor, cam, mQuadBuilder);
+            if (mRenderLines) render::renderBlockPosSideQuadLines(pos, dir, 0.0, lineColor, cam, mLineBuilder);
         }
     }
     uploadBuffers();

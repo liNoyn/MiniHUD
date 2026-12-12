@@ -24,8 +24,10 @@ void renderBoxEdgeLines(double minX, double minY, double minZ, double maxX, doub
 void renderBlockPosSideQuads(BPos const& pos, double expand, Color4f const& color, DVec3 const& cameraPos, VertexBuilder& b);
 void renderBlockPosEdgeLines(BPos const& pos, double expand, Color4f const& color, DVec3 const& cameraPos, VertexBuilder& b);
 void renderBlockPosSideQuad(BPos const& pos, Direction side, double expand, Color4f const& color, DVec3 const& cameraPos, VertexBuilder& b);
+void renderBlockPosSideQuadLines(BPos const& pos, Direction side, double expand, Color4f const& color, DVec3 const& cameraPos, VertexBuilder& b);
 // One side of a box (camera relative coordinates).
 void renderBoxSideQuad(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Direction side, Color4f const& color, VertexBuilder& b);
+void renderBoxSideQuadLines(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Direction side, Color4f const& color, VertexBuilder& b);
 
 void renderBoxSidesAndEdges(BPos const& posMin, BPos const& posMax, Color4f const& colorLines, Color4f const& colorSides, DVec3 const& cameraPos, VertexBuilder& quads, VertexBuilder& lines);
 void renderBoxSidesAndEdges(IntBoundingBox const& bb, Color4f const& color, DVec3 const& cameraPos, VertexBuilder& quads, VertexBuilder& lines);

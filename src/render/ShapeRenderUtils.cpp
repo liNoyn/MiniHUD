@@ -171,6 +171,41 @@ void renderBoxSideQuad(double minX, double minY, double minZ, double maxX, doubl
     }
 }
 
+void renderBlockPosSideQuadLines(BPos const& pos, Direction side, double expand, Color4f const& c, DVec3 const& cam, VertexBuilder& b) {
+    renderBoxSideQuadLines(
+        pos.x - expand - cam.x,
+        pos.y - expand - cam.y,
+        pos.z - expand - cam.z,
+        pos.x + expand - cam.x + 1,
+        pos.y + expand - cam.y + 1,
+        pos.z + expand - cam.z + 1,
+        side,
+        c,
+        b
+    );
+}
+
+void renderBoxSideQuadLines(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Direction side, Color4f const& c, VertexBuilder& b) {
+    auto quadLoop = [&](DVec3 const& p0, DVec3 const& p1, DVec3 const& p2, DVec3 const& p3) {
+        b.posColor(p0.x, p0.y, p0.z, c);
+        b.posColor(p1.x, p1.y, p1.z, c);
+        b.posColor(p1.x, p1.y, p1.z, c);
+        b.posColor(p2.x, p2.y, p2.z, c);
+        b.posColor(p2.x, p2.y, p2.z, c);
+        b.posColor(p3.x, p3.y, p3.z, c);
+        b.posColor(p3.x, p3.y, p3.z, c);
+        b.posColor(p0.x, p0.y, p0.z, c);
+    };
+    switch (side) {
+    case Direction::DOWN: quadLoop({maxX, minY, maxZ}, {minX, minY, maxZ}, {minX, minY, minZ}, {maxX, minY, minZ}); break;
+    case Direction::UP: quadLoop({minX, maxY, maxZ}, {maxX, maxY, maxZ}, {maxX, maxY, minZ}, {minX, maxY, minZ}); break;
+    case Direction::NORTH: quadLoop({maxX, minY, minZ}, {minX, minY, minZ}, {minX, maxY, minZ}, {maxX, maxY, minZ}); break;
+    case Direction::SOUTH: quadLoop({minX, minY, maxZ}, {maxX, minY, maxZ}, {maxX, maxY, maxZ}, {minX, maxY, maxZ}); break;
+    case Direction::WEST: quadLoop({minX, minY, minZ}, {minX, minY, maxZ}, {minX, maxY, maxZ}, {minX, maxY, minZ}); break;
+    case Direction::EAST: quadLoop({maxX, minY, maxZ}, {maxX, minY, minZ}, {maxX, maxY, minZ}, {maxX, maxY, maxZ}); break;
+    }
+}
+
 void renderBoxSidesAndEdges(BPos const& posMin, BPos const& posMax, Color4f const& colorLines, Color4f const& colorSides, DVec3 const& cam, VertexBuilder& quads, VertexBuilder& lines) {
     double const x1 = posMin.x - cam.x;
     double const y1 = posMin.y - cam.y;

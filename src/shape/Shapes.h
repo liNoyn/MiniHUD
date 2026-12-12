@@ -62,6 +62,9 @@ public:
     [[nodiscard]] bool               isShapeEnabled() const { return mEnabled; }
     void                             setShapeEnabled(bool e);
     void                             toggleEnabled() { setShapeEnabled(!mEnabled); }
+    [[nodiscard]] bool               shouldRenderLines() const { return mRenderLines; }
+    void                             setRenderLines(bool v);
+    void                             toggleRenderLines() { setRenderLines(!mRenderLines); }
     [[nodiscard]] LayerRange&        getLayerRange() { return mLayerRange; }
 
     // The overlay toggle and the Shape Renderer toggle.
@@ -86,7 +89,8 @@ protected:
     ShapeType   mType;
     std::string mDisplayName;
     Color4f     mColor;
-    bool        mEnabled = true;
+    bool        mEnabled     = true;
+    bool        mRenderLines = false;
     LayerRange  mLayerRange;
     unsigned    mLastLayerRevision = 0;
 };
