@@ -553,5 +553,7 @@
   "minihud.info_line.name.infogoattype": "Goat Type",
   "minihud.info_line.comment.infogoattype": "Show whether the looked-at goat is a screaming goat or a normal one\n\nWorks without the server mod.",
   "minihud.info_line.goat_type.screaming": "Goat: §6Screaming§r",
-  "minihud.info_line.goat_type.normal": "Goat: Normal"
+  "minihud.info_line.goat_type.normal": "Goat: Normal",
+  "minihud.label.shapes.render_through": "Render Through:",
+  "minihud.label.shapes.render_lines": "Render Lines:"
 }

@@ -725,5 +725,7 @@
   "minihud.info_line.name.infogoattype": "情報:ヤギの種類",
   "minihud.info_line.comment.infogoattype": "見ているヤギが叫ぶヤギか通常のヤギかを表示します\n\nサーバーに MOD がなくても使えます",
   "minihud.info_line.goat_type.screaming": "ヤギ: §6叫ぶヤギ§r",
-  "minihud.info_line.goat_type.normal": "ヤギ: 通常"
+  "minihud.info_line.goat_type.normal": "ヤギ: 通常",
+  "minihud.label.shapes.render_through": "ブロック貫通表示:",
+  "minihud.label.shapes.render_lines": "輪郭線の表示:"
 }

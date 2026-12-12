@@ -286,5 +286,7 @@
   "minihud.info_line.name.infogoattype": "山羊类型",
   "minihud.info_line.comment.infogoattype": "显示所注视的山羊是尖叫山羊还是普通山羊\n\n无需服务端模组",
   "minihud.info_line.goat_type.screaming": "山羊：§6尖叫山羊§r",
-  "minihud.info_line.goat_type.normal": "山羊：普通"
+  "minihud.info_line.goat_type.normal": "山羊：普通",
+  "minihud.label.shapes.render_through": "透视渲染：",
+  "minihud.label.shapes.render_lines": "渲染线条："
 }
