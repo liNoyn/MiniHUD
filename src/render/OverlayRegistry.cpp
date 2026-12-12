@@ -15,6 +15,7 @@
 #include "mc/world/level/block/Block.h"
 
 #include "config/Configs.h"
+#include "config/Values.h"
 #include "data/DataStorage.h"
 #include "data/PositionData.h"
 #include "data/StructureData.h"
@@ -125,17 +126,35 @@ bool isLightningRodBlock(Block const& b) { return b.getTypeName().ends_with("lig
 
 void onBlockChanged(BlockSource& region, BPos const& pos, Block const& previous, Block const& now) {
     if (!region.getLevel().isClientSide()) return; // only the client world is rendered
-    Instances& i = inst();
-    int const  cx = pos.x >> 4, cz = pos.z >> 4;
+    Instances&           i   = inst();
+    int const            cx  = pos.x >> 4, cz = pos.z >> 4;
+    OverlayContext const ctx = currentOverlayContext();
+    auto within = [&](int r) {
+        return std::abs(ctx.entityBlockPos.x - pos.x) <= r && std::abs(ctx.entityBlockPos.y - pos.y) <= r
+            && std::abs(ctx.entityBlockPos.z - pos.z) <= r;
+    };
 
     // OverlayRendererLightLevel.setNeedsUpdate() on nearby block changes
-    if (minihud::isEnabled(Renderer::LIGHT_LEVEL)) {
-        OverlayContext const ctx   = currentOverlayContext();
-        int const            range = config::Generic::LIGHT_LEVEL_RANGE.getIntegerValue() + 1;
-        if (std::abs(ctx.entityBlockPos.x - pos.x) <= range && std::abs(ctx.entityBlockPos.y - pos.y) <= range
-            && std::abs(ctx.entityBlockPos.z - pos.z) <= range) {
-            i.lightLevel.setNeedsUpdate();
-        }
+    if (minihud::isEnabled(Renderer::LIGHT_LEVEL) && within(config::Generic::LIGHT_LEVEL_RANGE.getIntegerValue() + 1)) {
+        i.lightLevel.setNeedsUpdate();
+    }
+    if (minihud::isEnabled(Renderer::BLOCK_GRID)
+        && config::Generic::BLOCK_GRID_OVERLAY_MODE.getValue<BlockGridMode>() != BlockGridMode::ALL
+        && within(config::Generic::BLOCK_GRID_OVERLAY_RADIUS.getIntegerValue() + 1)) {
+        i.blockGrid.setNeedsUpdate();
+    }
+    int const debugRange = config::Generic::DEBUG_RENDERER_RADIUS.getIntegerValue() + 1;
+    if (within(debugRange)) {
+        if (minihud::isEnabled(Renderer::DEBUG_BLOCK_COLLISION_BOXES)) i.debugCollision.setNeedsUpdate();
+        if (minihud::isEnabled(Renderer::DEBUG_BLOCK_SOLID_FACES)) i.debugSolidFaces.setNeedsUpdate();
+        if (minihud::isEnabled(Renderer::DEBUG_WATER)) i.debugWater.setNeedsUpdate();
+        if (minihud::isEnabled(Renderer::DEBUG_LAVA)) i.debugLava.setNeedsUpdate();
+        if (minihud::isEnabled(Renderer::DEBUG_BLOCK_LIGHT)) i.debugBlockLight.setNeedsUpdate();
+        if (minihud::isEnabled(Renderer::DEBUG_SKY_LIGHT)) i.debugSkyLight.setNeedsUpdate();
+    }
+    if (minihud::isEnabled(Renderer::DEBUG_HEIGHT_MAP) && std::abs(ctx.entityBlockPos.x - pos.x) <= debugRange
+        && std::abs(ctx.entityBlockPos.z - pos.z) <= debugRange) {
+        i.debugHeightMap.setNeedsUpdate();
     }
     i.spawnableColumnHeights.markChunkChanged(cx, cz);
     i.beaconRange.checkNeedsUpdate(pos, isBeaconBlock(previous) || isBeaconBlock(now));
@@ -227,7 +246,10 @@ void registerAll() {
             });
         }
         for (std::size_t s = 0; s < static_cast<std::size_t>(Structure::COUNT); ++s) {
-            structure(static_cast<Structure>(s)).getBooleanConfig().addEnableListener([] { inst().structures.setNeedsUpdate(); });
+            auto& st = structure(static_cast<Structure>(s));
+            st.getBooleanConfig().addEnableListener([] { inst().structures.setNeedsUpdate(); });
+            st.getColorMain().addValueChangeListener([] { inst().structures.setNeedsUpdate(); });
+            st.getColorComponents().addValueChangeListener([] { inst().structures.setNeedsUpdate(); });
         }
         setupFixedRendererHotkeys();
 
@@ -254,6 +276,80 @@ void registerAll() {
         config::Generic::STRUCTURES_RENDER_OUTLINES_WHITE.addValueChangeListener([] { inst().structures.setNeedsUpdate(); });
         config::Generic::STRUCTURES_SPAWN_AREAS.addValueChangeListener([] { inst().structures.setNeedsUpdate(); });
         config::Colors::HARDCODED_SPAWN_AREA_COLOR.addValueChangeListener([] { inst().structures.setNeedsUpdate(); });
+
+        for (config::ConfigOption* opt : std::initializer_list<config::ConfigOption*>{
+                 &config::Generic::BIOME_OVERLAY_FIXED,
+                 &config::Generic::BIOME_OVERLAY_RANGE,
+                 &config::Generic::BIOME_OVERLAY_RANGE_VERTICAL,
+                 &config::Generic::BIOME_OVERLAY_SINGLE_COLOR,
+             }) {
+            opt->addValueChangeListener([] { inst().biomeBorders.setNeedsUpdate(); });
+        }
+        for (config::ConfigOption* opt : std::initializer_list<config::ConfigOption*>{
+                 &config::Generic::BLOCK_GRID_OVERLAY_MODE,
+                 &config::Generic::BLOCK_GRID_OVERLAY_RADIUS,
+                 &config::Colors::BLOCK_GRID_OVERLAY_COLOR,
+             }) {
+            opt->addValueChangeListener([] { inst().blockGrid.setNeedsUpdate(); });
+        }
+        config::Colors::REGION_OVERLAY_COLOR.addValueChangeListener([] { inst().regionFiles.setNeedsUpdate(); });
+        config::Generic::SLIME_CHUNK_OVERLAY_RADIUS.addValueChangeListener([] { inst().slimeChunks.setNeedsUpdate(); });
+        config::Colors::SLIME_CHUNKS_OVERLAY_COLOR.addValueChangeListener([] { inst().slimeChunks.setNeedsUpdate(); });
+        config::Generic::SLIME_CHUNK_TOP_TO_PLAYER.addValueChangeListener([] { inst().slimeChunks.onEnabled(); });
+        config::Generic::RANDOM_TICKS_SIMULATION_DISTANCE.addValueChangeListener([] {
+            inst().randomTicksFixed.setNeedsUpdate();
+            inst().randomTicksPlayer.setNeedsUpdate();
+            inst().spawnableChunksFixed.setNeedsUpdate();
+            inst().spawnableChunksPlayer.setNeedsUpdate();
+        });
+        config::Colors::RANDOM_TICKS_FIXED_OVERLAY_COLOR.addValueChangeListener([] { inst().randomTicksFixed.setNeedsUpdate(); });
+        config::Colors::RANDOM_TICKS_PLAYER_OVERLAY_COLOR.addValueChangeListener([] { inst().randomTicksPlayer.setNeedsUpdate(); });
+        config::Colors::SPAWNABLE_CHUNKS_FIXED.addValueChangeListener([] { inst().spawnableChunksFixed.setNeedsUpdate(); });
+        config::Colors::SPAWNABLE_CHUNKS_PLAYER.addValueChangeListener([] { inst().spawnableChunksPlayer.setNeedsUpdate(); });
+        config::Generic::SPAWNABLE_COLUMNS_OVERLAY_RADIUS.addValueChangeListener([] { inst().spawnableColumnHeights.setNeedsUpdate(); });
+        config::Colors::SPAWNABLE_COLUMNS_OVERLAY_COLOR.addValueChangeListener([] { inst().spawnableColumnHeights.setNeedsUpdate(); });
+        for (config::ConfigOption* opt : std::initializer_list<config::ConfigOption*>{
+                 &config::Generic::BEACON_RANGE_CHECK_PRIMARY_EFFECT,
+                 &config::Colors::BEACON_RANGE_LVL1_OVERLAY_COLOR,
+                 &config::Colors::BEACON_RANGE_LVL2_OVERLAY_COLOR,
+                 &config::Colors::BEACON_RANGE_LVL3_OVERLAY_COLOR,
+                 &config::Colors::BEACON_RANGE_LVL4_OVERLAY_COLOR,
+             }) {
+            opt->addValueChangeListener([] { inst().beaconRange.setNeedsUpdate(); });
+        }
+        for (config::ConfigOption* opt : std::initializer_list<config::ConfigOption*>{
+                 &config::Generic::CONDUIT_RANGE_OVERLAY_RENDER_OUTLINES,
+                 &config::Colors::CONDUIT_RANGE_OVERLAY_COLOR,
+                 &config::Colors::CONDUIT_RANGE_OUTLINES,
+             }) {
+            opt->addValueChangeListener([] { inst().conduitRange.setNeedsUpdate(); });
+        }
+        config::Colors::LIGHTNING_ROD_RANGE_OVERLAY_COLOR.addValueChangeListener([] { inst().lightningRodRange.setNeedsUpdate(); });
+        config::Colors::LIGHTNING_ROD_DAMAGE_ZONE_COLOR.addValueChangeListener([] { inst().lightningRodRange.setNeedsUpdate(); });
+        config::Colors::SPAWNER_POSITIONS_OVERLAY_COLOR.addValueChangeListener([] { inst().spawnerPositions.setNeedsUpdate(); });
+        config::Colors::WATER_FALL_POSITIONS_OVERLAY_COLOR.addValueChangeListener([] { inst().waterFalls.setNeedsUpdate(); });
+        for (config::ConfigOption* opt : std::initializer_list<config::ConfigOption*>{
+                 &config::Colors::VILLAGE_BOUNDS,
+                 &config::Colors::VILLAGE_POI_BED,
+                 &config::Colors::VILLAGE_POI_MEETING,
+                 &config::Colors::VILLAGE_POI_JOB_SITE,
+             }) {
+            opt->addValueChangeListener([] { inst().villages.setNeedsUpdate(); });
+        }
+        config::Generic::DEBUG_RENDERER_RADIUS.addValueChangeListener([] {
+            inst().debugCollision.setNeedsUpdate();
+            inst().debugSolidFaces.setNeedsUpdate();
+            inst().debugHeightMap.setNeedsUpdate();
+            inst().debugWater.setNeedsUpdate();
+            inst().debugLava.setNeedsUpdate();
+            inst().debugBlockLight.setNeedsUpdate();
+            inst().debugSkyLight.setNeedsUpdate();
+        });
+        config::Colors::DEBUG_COLLISION_BOX_COLOR.addValueChangeListener([] { inst().debugCollision.setNeedsUpdate(); });
+        config::Colors::DEBUG_SOLID_FACE_COLOR.addValueChangeListener([] { inst().debugSolidFaces.setNeedsUpdate(); });
+        config::Colors::DEBUG_HEIGHT_MAP_COLOR.addValueChangeListener([] { inst().debugHeightMap.setNeedsUpdate(); });
+        config::Colors::DEBUG_WATER_COLOR.addValueChangeListener([] { inst().debugWater.setNeedsUpdate(); });
+        config::Colors::DEBUG_LAVA_COLOR.addValueChangeListener([] { inst().debugLava.setNeedsUpdate(); });
 
         // The renderer data of each world (RenderContainer.toJson()).
         data::DataStorage::get().registerSection(

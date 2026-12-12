@@ -56,9 +56,10 @@ namespace minihud::render {
 namespace {
 
 // Depth separation (Lamium Depth.h): faces a little, lines more, so lines
-// stay over faces and over the vanilla block outline.
-constexpr float kFacePull = .997f;
-constexpr float kLinePull = .994f;
+// stay over faces and over the vanilla block outline without floating far
+// in front of distant terrain.
+constexpr float kFacePull = .9992f;
+constexpr float kLinePull = .9984f;
 
 struct FaceMaterial {
     mce::MaterialPtr material;
@@ -138,6 +139,7 @@ struct LineGroup {
 struct MeshSet {
     std::uint64_t            revision = ~0ull;
     int                      variant  = -1;
+    bool                     twoSided = false;
     bool                     through  = false;
     // Render through: the quads by color (the material takes the shader color)
     std::vector<LineGroup>   quadGroups;
@@ -387,12 +389,14 @@ void WorldRenderer::renderFrame(void* rawContext) {
             gMeshes.erase(renderer);
             continue;
         }
-        auto&      set     = gMeshes[renderer];
-        bool const through = renderer->renderThrough();
-        if (set.revision != renderer->revision() || set.variant != faces.variant || set.through != through) {
-            buildMeshes(screen, set, renderer->quads(), renderer->lines(), faces.twoSided, through);
+        auto&      set      = gMeshes[renderer];
+        bool const through  = renderer->renderThrough();
+        bool const twoSided = faces.twoSided && !renderer->useCulling();
+        if (set.revision != renderer->revision() || set.variant != faces.variant || set.twoSided != twoSided || set.through != through) {
+            buildMeshes(screen, set, renderer->quads(), renderer->lines(), twoSided, through);
             set.revision = renderer->revision();
             set.variant  = faces.variant;
+            set.twoSided = twoSided;
         }
         DVec3 const     up = renderer->getUpdatePosition();
         glm::vec3 const offset{static_cast<float>(up.x - cameraPos.x), static_cast<float>(up.y - cameraPos.y), static_cast<float>(up.z - cameraPos.z)};
