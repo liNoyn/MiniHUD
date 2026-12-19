@@ -71,6 +71,17 @@ void GuiManager::open(std::unique_ptr<Screen> s) {
     }
 }
 
+void GuiManager::replace(std::unique_ptr<Screen> s) {
+    if (mStack.empty()) {
+        open(std::move(s));
+        return;
+    }
+    mStack.back()->onClose();
+    mGraveyard.push_back(std::move(mStack.back()));
+    s->needsInit  = true;
+    mStack.back() = std::move(s);
+}
+
 void GuiManager::back() {
     if (mStack.empty()) return;
     mStack.back()->onClose();
@@ -104,9 +115,14 @@ void GuiManager::render(Gui2d& g) {
     double      wanted = config::Generic::CONFIG_SCREEN_SCALE.getDoubleValue();
     if (wanted <= 0.0) wanted = 2.0;
     mScale = std::clamp(static_cast<float>(wanted) / px, 0.1f, 4.f);
+    auto const style = config::Generic::CONFIG_SCREEN_STYLE.getValue<UiStyle>();
+    if ((style == UiStyle::JAVA) != theme::isJava()) {
+        theme::useStyle(style);
+        s->needsInit = true;
+    }
     g.setScale(mScale);
-    g.setUiFont(true);
-    setLayoutFont(g.uiFont() ? mScale * px : 0.f);
+    g.setUiFont(!theme::isJava()); // Java: the game font
+    setLayoutGui(&g);
     if (s->needsInit || g.width() != mLastW || g.height() != mLastH) {
         mLastW       = g.width();
         mLastH       = g.height();
@@ -121,7 +137,7 @@ void GuiManager::render(Gui2d& g) {
     theme::fillLarge(g, 0.f, 0.f, g.width(), g.height(), theme::kBackdrop);
     s->render(g, mMouseX / mScale, mMouseY / mScale);
     g.setUiFont(false);
-    setLayoutFont(0.f);
+    setLayoutGui(nullptr);
     g.setScale(1.f);
 }
 

@@ -19,8 +19,11 @@ public:
     bool mouseScrolled(float x, float y, float delta) override;
 
 private:
-    int mScroll      = 0;
-    int mVisibleRows = 0;
+    void initJava();
+
+    int   mScroll      = 0;
+    int   mVisibleRows = 0;
+    float mListY       = 0; // Java style: the first row
     int mRowCount    = 0;
 };
 

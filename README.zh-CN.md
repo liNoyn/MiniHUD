@@ -4,7 +4,9 @@
 
 # MiniHUD for LeviLamina
 
-**Version 0.2.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+<p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
+
+**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/minihud)** 的非官方移植，面向 Minecraft 基岩版 26.60 的 LeviLamina 客户端。
 
@@ -46,7 +48,7 @@ masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/min
   可生成球（24）等。支持渲染类型、方块对齐与层范围，形状按世界保存。
 - **配置界面**：与 MiniHUD 相同的标签页，带搜索（`modified` 列出已修改的选项）、重置、
   提示框、滑杆与按键分配对话框。布局与 Item Scroller 的界面相同，采用 Ore UI 风格，
-  文本使用 Noto Sans JP 绘制。
+  文本使用 Noto Sans JP 绘制。可通过“设置界面样式”切换为类似 malilib 界面的 Java 风格。
 - **语言**：English、日本語、简体中文 / 繁體中文与 한국어。默认跟随游戏语言；
   可在配置界面的“Language”中切换。
 - **`/minihud` 命令**（客户端）：打开界面、查看与修改设置。
@@ -126,6 +128,7 @@ xmake -P .
 - [MiniHUD](https://github.com/maruohon/minihud) by masa (maruohon) (LGPL-3.0)：本移植的 Java 版模组。功能设计、选项名称与默认值、信息行格式，以及覆盖层与形状的算法。
 - [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) by sakura-ryoko 与贡献者 (LGPL-3.0)：1.21 的功能，以及此处使用的日语、中文与韩语翻译。
 - [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0)：配置选项模型、按键绑定机制与配置界面布局。
+- 模组图标与 Java 风格界面的图标：masa 的 [MiniHUD](https://github.com/maruohon/minihud) 和 [malilib](https://github.com/maruohon/malilib)（LGPL-3.0）。
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev：模组加载器与构建工具。
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0)：世界渲染方法与史莱姆区块判定。
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT)：2D HUD 绘制、GUI 界面覆盖层的方法，以及服务器采样与延迟测量的方法。

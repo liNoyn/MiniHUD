@@ -4,7 +4,9 @@
 
 # MiniHUD for LeviLamina
 
-**Version 0.2.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+<p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
+
+**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa (maruohon) 氏の Java 版 MOD **[MiniHUD](https://github.com/maruohon/minihud)** を、
 Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向けに移植したものです。
@@ -48,7 +50,8 @@ Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向
   スポーン可能球 (24) など。描画タイプ、ブロックスナップ、レイヤー範囲に対応し、ワールドごとに保存されます。
 - **設定画面**: MiniHUD と同じタブ構成に、検索 (`modified` で変更した項目)、リセット、
   ツールチップ、スライダー、キー割り当てダイアログ。Item Scroller と同じレイアウトと
-  Ore UI 風の見た目で、文字は Noto Sans JP で描画します。
+  Ore UI 風の見た目で、文字は Noto Sans JP で描画します。「設定画面のスタイル」で、
+  malilib の画面に似た Java 風の見た目にも切り替えられます。
 - **言語**: 英語、日本語、中国語 (簡体字/繁体字)、韓国語。既定ではゲームの言語に合わせ、
   設定画面の「言語」で切り替えられます。
 - **`/minihud` コマンド** (クライアント側): 画面を開く、設定の確認と変更。
@@ -127,7 +130,8 @@ xmake -P .
 
 - [MiniHUD](https://github.com/maruohon/minihud) by masa (maruohon) (LGPL-3.0): 移植元の Java 版 MOD。機能の設計、設定名と初期値、情報行の書式、オーバーレイと図形のアルゴリズム。
 - [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) by sakura-ryoko とコントリビューター (LGPL-3.0): 1.21 の機能と、日本語・中国語・韓国語の翻訳。
-- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): 設定のモデル、キーバインドの仕組み、設定画面のレイアウト。
+- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): 設定のモデル、キーバインドの仕組み、設定画面のレイアウト、Java 風画面のアイコン。
+- MOD のアイコン: masa の [MiniHUD](https://github.com/maruohon/minihud) のアイコン (LGPL-3.0)。
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: MOD ローダーとビルドツール。
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): ワールド描画の方法とスライムチャンクの判定。
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD の描画、GUI 画面のオーバーレイ、サーバーのサンプリングとピングの方法。

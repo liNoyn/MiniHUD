@@ -8,10 +8,22 @@
 // Layout units: one unit is two screen pixels by default (configScreenScale),
 // so Item Scroller's pixel metrics are halved here; kPx is one screen pixel
 // at the default size.
+//
+// The Java style (configScreenStyle) follows malilib's screens instead
+// (maruohon/malilib pre-rewrite/fabric/1.21.1-masa, LGPL-3.0): its layout,
+// colors and icons, full screen over the dimmed world, the stone buttons of
+// the game's own gui.png, the game font (see gui/Sprites.h).
 #pragma once
 
 #include <cstdint>
 #include <string>
+
+#include "config/Values.h"
+#include "gui/Sprites.h"
+
+namespace minihud {
+struct KeyBindSettings;
+}
 
 namespace minihud::gui {
 
@@ -20,57 +32,65 @@ struct Rect;
 
 namespace theme {
 
+// The values below are those of the Ore UI style; useStyle() replaces them.
+// (Screens are only laid out and drawn on the render thread.)
+void               useStyle(UiStyle style);
+[[nodiscard]] bool isJava(); // the Java style is in use
+
 // ---- palette (ARGB), Item Scroller's
-inline constexpr std::uint32_t kBackdrop     = 0xA6000000; // behind the window
-inline constexpr std::uint32_t kEdge         = 0xFF1E1E1F; // outlines
-inline constexpr std::uint32_t kPanel        = 0xFF313233;
-inline constexpr std::uint32_t kHeader       = 0xFF48494A;
-inline constexpr std::uint32_t kRow          = 0xFF48494A;
-inline constexpr std::uint32_t kRowHover     = 0xFF58595B;
-inline constexpr std::uint32_t kRowSide      = 0xFF3A3B3C;
-inline constexpr std::uint32_t kText         = 0xFFFFFFFF;
-inline constexpr std::uint32_t kTextDim      = 0xFFB1B2B5;
-inline constexpr std::uint32_t kFaint        = 0xFF8C8D90;
-inline constexpr std::uint32_t kButton       = 0xFFD0D1D4;
-inline constexpr std::uint32_t kButtonHover  = 0xFFB1B2B5;
-inline constexpr std::uint32_t kButtonSide   = 0xFF58585A;
-inline constexpr std::uint32_t kButtonHi     = 0xFFECEDEE;
-inline constexpr std::uint32_t kButtonText   = 0xFF1E1E1F;
-inline constexpr std::uint32_t kButtonFaint  = 0xFF6D6E70; // "none" on a gray button
-inline constexpr std::uint32_t kConflict     = 0xFFB3261E; // a key used twice
-inline constexpr std::uint32_t kOff          = 0xFF5A5B5C; // disabled button
-inline constexpr std::uint32_t kOffSide      = 0xFF3A3B3C;
-inline constexpr std::uint32_t kOffText      = 0xFF8C8D90;
-inline constexpr std::uint32_t kDark         = 0xFF48494A;
-inline constexpr std::uint32_t kDarkHover    = 0xFF5C5D5F;
-inline constexpr std::uint32_t kDarkSide     = 0xFF272829;
-inline constexpr std::uint32_t kGreen        = 0xFF3C8527;
-inline constexpr std::uint32_t kGreenHover   = 0xFF2A641C;
-inline constexpr std::uint32_t kGreenSide    = 0xFF1D4D13;
-inline constexpr std::uint32_t kGreenHi      = 0xFF4F913C;
-inline constexpr std::uint32_t kGreenText    = 0xFF6CC349; // green text on the panel
-inline constexpr std::uint32_t kTrack        = 0xFF8C8D90;
-inline constexpr std::uint32_t kTrackHover   = 0xFF7A7B7E;
-inline constexpr std::uint32_t kField        = 0xFF1E1E1F;
-inline constexpr std::uint32_t kInvalid      = 0xFFE83C3C;
-inline constexpr std::uint32_t kWarn         = 0xFFFFE866;
-inline constexpr std::uint32_t kTipBg        = 0xF5101011;
-inline constexpr std::uint32_t kTipLine      = 0xFF5A5B5C;
-inline constexpr std::uint32_t kSelection    = 0xFF2E6BE5;
+inline std::uint32_t kBackdrop     = 0xA6000000; // behind the window
+inline std::uint32_t kEdge         = 0xFF1E1E1F; // outlines
+inline std::uint32_t kPanel        = 0xFF313233;
+inline std::uint32_t kHeader       = 0xFF48494A;
+inline std::uint32_t kRow          = 0xFF48494A;
+inline std::uint32_t kRowHover     = 0xFF58595B;
+inline std::uint32_t kRowSide      = 0xFF3A3B3C;
+inline std::uint32_t kText         = 0xFFFFFFFF;
+inline std::uint32_t kTextDim      = 0xFFB1B2B5;
+inline std::uint32_t kFaint        = 0xFF8C8D90;
+inline std::uint32_t kButton       = 0xFFD0D1D4;
+inline std::uint32_t kButtonHover  = 0xFFB1B2B5;
+inline std::uint32_t kButtonSide   = 0xFF58585A;
+inline std::uint32_t kButtonHi     = 0xFFECEDEE;
+inline std::uint32_t kButtonText   = 0xFF1E1E1F;
+inline std::uint32_t kButtonFaint  = 0xFF6D6E70; // "none" on a gray button
+inline std::uint32_t kConflict     = 0xFFB3261E; // a key used twice
+inline std::uint32_t kOff          = 0xFF5A5B5C; // disabled button
+inline std::uint32_t kOffSide      = 0xFF3A3B3C;
+inline std::uint32_t kOffText      = 0xFF8C8D90;
+inline std::uint32_t kDark         = 0xFF48494A;
+inline std::uint32_t kDarkHover    = 0xFF5C5D5F;
+inline std::uint32_t kDarkSide     = 0xFF272829;
+inline std::uint32_t kGreen        = 0xFF3C8527;
+inline std::uint32_t kGreenHover   = 0xFF2A641C;
+inline std::uint32_t kGreenSide    = 0xFF1D4D13;
+inline std::uint32_t kGreenHi      = 0xFF4F913C;
+inline std::uint32_t kGreenText    = 0xFF6CC349; // green text on the panel
+inline std::uint32_t kTrack        = 0xFF8C8D90;
+inline std::uint32_t kTrackHover   = 0xFF7A7B7E;
+inline std::uint32_t kField        = 0xFF1E1E1F;
+inline std::uint32_t kInvalid      = 0xFFE83C3C;
+inline std::uint32_t kWarn         = 0xFFFFE866;
+inline std::uint32_t kTipBg        = 0xF5101011;
+inline std::uint32_t kTipLine      = 0xFF5A5B5C;
+inline std::uint32_t kSelection    = 0xFF2E6BE5;
 
 // ---- metrics (layout units)
 inline constexpr float kPx        = 0.5f; // one screen pixel at the default size
-inline constexpr float kFont      = 10.5f;
-inline constexpr float kPad       = 7.f;
-inline constexpr float kGap       = 3.f;
-inline constexpr float kLip       = 2.f;
-inline constexpr float kHeaderH   = 27.f;
-inline constexpr float kTabH      = 19.f;
-inline constexpr float kCtlH      = 17.f;
-inline constexpr float kRowH      = 24.f;
-inline constexpr float kRowGap    = 2.f;
-inline constexpr float kScrollbar = 6.f;
-inline constexpr float kKnobW     = 8.f;
+inline float kFont      = 10.5f;
+inline float kPad       = 7.f;
+inline float kGap       = 3.f;
+inline float kLip       = 2.f;
+inline float kHeaderH   = 27.f;
+inline float kTabH      = 19.f;
+inline float kCtlH      = 17.f;
+inline float kRowH      = 24.f;
+inline float kRowGap    = 2.f;
+inline float kScrollbar = 6.f;
+inline float kKnobW     = 8.f;
+inline float kCtlMaxW   = 130.f; // widest hotkey / cycling button
+inline float kButtonPad = 14.f;  // a button's width beyond its label
+inline float kNumberW   = 38.f;  // number fields
 
 enum class ButtonStyle {
     Gray,  // Ore UI secondary button (light gray, dark text)
@@ -105,7 +125,7 @@ float buttonWidth(Gui2d& g, std::string const& label);
 
 // The switch of WorldAtlas' settings: green with a bar when on, gray with a
 // hollow square when off, a raised light knob over the track's edge.
-inline constexpr float kSwitchW = 26.f;
+inline float           kSwitchW = 26.f;
 inline constexpr float kSwitchH = 13.f;
 void                   drawSwitch(Gui2d& g, float x, float y, bool on, bool hot, bool enabled = true);
 
@@ -115,6 +135,12 @@ void slider(Gui2d& g, Rect const& r, float t, bool hot);
 // A text field body: the border (white focused, lighter hovered) and the
 // dark inside.
 void field(Gui2d& g, Rect const& r, bool focused, bool hover, bool invalid = false);
+
+// malilib's icons (Java style), at their size of malilib's icon sheet
+using Icon = sprites::Icon;
+void icon(Gui2d& g, Icon i, float x, float y);
+// The 18 x 18 picture of a key bind's settings (malilib WidgetKeybindSettings).
+void keyBindSettingsIcon(Gui2d& g, KeyBindSettings const& s, float x, float y);
 
 void closeIcon(Gui2d& g, Rect const& face, std::uint32_t color);
 void searchIcon(Gui2d& g, float x, float y, std::uint32_t color);
@@ -127,7 +153,10 @@ void scrollBar(Gui2d& g, Rect const& track, float thumbY, float thumbH, bool hot
 
 // The window of a screen: its rectangle for a screen of size W x H.
 Rect windowRect(float W, float H);
-// Draws the window and its title bar; returns the close button's rectangle.
+// One row of the option list (Ore UI style; malilib's rows have no body).
+void drawRow(Gui2d& g, Rect const& row, bool hot);
+// Draws the window and its title bar; returns the close button's rectangle
+// (empty in the Java style: Escape closes the screen).
 Rect drawWindow(Gui2d& g, Rect const& win, std::string const& title, std::string const& version, bool closeHot);
 // The area below the title bar.
 Rect windowBody(Rect const& win);

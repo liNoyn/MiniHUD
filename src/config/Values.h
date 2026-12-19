@@ -16,6 +16,7 @@ enum class LightLevelRenderCondition { ALWAYS, NEVER, SAFE, DIM, SPAWNABLE };
 enum class ShapeRenderType { FULL_BLOCK, INNER_EDGE, OUTER_EDGE };
 enum class BlockSnap { NONE, CENTER, CORNER };
 enum class ScreenLocation { TOP_LEFT, TOP_CENTER, TOP_RIGHT, CENTER_LEFT, CENTER, CENTER_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT };
+enum class UiStyle { ORE_UI, JAVA }; // port: the look of the MiniHUD screens
 
 inline std::vector<config::OptionEntry> const& blockGridModeValues() {
     static std::vector<config::OptionEntry> v{
@@ -97,6 +98,14 @@ inline std::vector<config::OptionEntry> const& screenLocationValues() {
         {"bottom_left",   "minihud.name.screen_location.bottom_left"  },
         {"bottom_center", "minihud.name.screen_location.bottom_center"},
         {"bottom_right",  "minihud.name.screen_location.bottom_right" },
+    };
+    return v;
+}
+
+inline std::vector<config::OptionEntry> const& uiStyleValues() {
+    static std::vector<config::OptionEntry> v{
+        {"ore_ui", "minihud.name.ui_style.ore_ui"},
+        {"java",   "minihud.name.ui_style.java"  },
     };
     return v;
 }

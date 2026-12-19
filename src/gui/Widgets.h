@@ -144,6 +144,33 @@ private:
     std::vector<std::pair<std::size_t, float>> mStops;
 };
 
+// malilib WidgetDropDownList (Java style): a box with the chosen entry that
+// opens the list of all entries below it.
+class DropDown : public Widget {
+public:
+    DropDown(Rect r, std::vector<std::string> entries, std::function<int()> get, std::function<void(int)> set)
+    : mEntries(std::move(entries)),
+      mGet(std::move(get)),
+      mSet(std::move(set)) {
+        rect = r;
+    }
+    void render(Gui2d& g, float mx, float my) override;
+    void renderOverlay(Gui2d& g, float mx, float my) override;
+    bool mouseClicked(float x, float y, MouseButton b) override;
+    bool mouseScrolled(float x, float y, int dir) override;
+    bool keyPressed(int vk) override;
+    [[nodiscard]] bool modal() const override { return mOpen; }
+
+private:
+    [[nodiscard]] int shown() const;
+
+    std::vector<std::string> mEntries;
+    std::function<int()>     mGet;
+    std::function<void(int)> mSet;
+    bool                     mOpen   = false;
+    int                      mScroll = 0;
+};
+
 // A slider (Item Scroller): drag the knob or use the wheel.
 class Slider : public Widget {
 public:
@@ -153,7 +180,8 @@ public:
     bool mouseReleased(float x, float y, MouseButton b) override;
     bool mouseScrolled(float x, float y, int dir) override;
 
-    std::function<void(int)> onWheel;
+    std::function<void(int)>     onWheel;
+    std::function<std::string()> valueText; // drawn over the slider (Java style)
 
 private:
     std::function<float()>     mGet;
