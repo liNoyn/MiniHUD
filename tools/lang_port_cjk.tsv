@@ -269,6 +269,10 @@ minihud.label.duration_format.error.invalid	无效的持续时间格式	無效�
 minihud.info_line.speed_hv	速度：XZ：%s，Y：%s	速度：XZ：%s，Y：%s	속도: XZ: %s, Y: %s
 minihud.config.name.configscreenscale	设置界面缩放	設定畫面縮放	설정 화면 크기
 minihud.config.comment.configscreenscale	MiniHUD 界面的大小：每个布局单位的屏幕像素数（0：2，与 Item Scroller 的界面大小相同）	MiniHUD 畫面的大小：每個版面單位的螢幕像素數（0：2，與 Item Scroller 的畫面大小相同）	MiniHUD 화면의 크기: 레이아웃 단위당 화면 픽셀 수(0: 2, Item Scroller 화면과 같은 크기)
+minihud.config.name.configscreenstyle	设置界面样式	設定畫面樣式	설정 화면 스타일
+minihud.config.comment.configscreenstyle	MiniHUD 界面的外观：Ore UI（基岩版菜单风格）或 Java（与 malilib 界面相同的全屏布局、按钮和字体）	MiniHUD 畫面的外觀：Ore UI（基岩版選單風格）或 Java（與 malilib 畫面相同的全螢幕版面、按鈕和字型）	MiniHUD 화면의 모양: Ore UI(베드락 메뉴 스타일) 또는 Java(malilib 화면과 같은 전체 화면 배치, 버튼, 글꼴)
+minihud.name.ui_style.ore_ui	Ore UI	Ore UI	Ore UI
+minihud.name.ui_style.java	Java	Java	Java
 minihud.gui.label.on	-	-	켜짐
 minihud.gui.label.off	-	-	꺼짐
 minihud.gui.label.close_hint	关闭（Esc）	關閉（Esc）	닫기 (Esc)
@@ -444,3 +448,25 @@ minihud.info_line.goat_type.screaming	山羊：§6尖叫山羊§r	山羊：§6�
 minihud.info_line.goat_type.normal	山羊：普通	山羊：普通	염소: 일반
 minihud.label.shapes.render_through	透视渲染：	透視渲染：	블록 투과 렌더링:
 minihud.label.shapes.render_lines	渲染线条：	渲染線條：	윤곽선 렌더링:
+malilib.gui.title.keybind_settings.advanced	高级按键设置 %s	進階按鍵設定 %s	%s 단축키 고급 설정
+malilib.gui.label.keybind_settings.title_advanced_keybind_settings	高级按键设置	進階按鍵設定	단축키 고급 설정
+malilib.gui.label.keybind_settings.activate_on	触发时间	觸發時機	작동 시점
+malilib.gui.label.keybind_settings.context	触发范围	觸發場景	사용 범위
+malilib.gui.label.keybind_settings.allow_empty_keybind	允许空按键	允許空按鍵	빈 단축키 허용
+malilib.gui.label.keybind_settings.allow_extra_keys	允许额外按键	允許額外按鍵	추가 키 허용
+malilib.gui.label.keybind_settings.order_sensitive	固定顺序激活	區分按鍵順序	순서 구분
+malilib.gui.label.keybind_settings.exclusive	独占按键	獨佔按鍵	단독 작동
+malilib.gui.label.keybind_settings.cancel_further	取消按键的进一步处理	取消進一步處理	이후 처리 취소
+malilib.gui.label.keybind_settings.tips	- 左键进入设置\n- 右键恢复默认	- 左鍵進入設定\n- 右鍵恢復預設	- 왼쪽 클릭으로 설정\n- 오른쪽 클릭으로 기본값 복원
+malilib.config.comment.keybind_settings.activate_on	设置在按下还是松开按键时触发	決定在按下還是放開按鍵時觸發	키를 누를 때와 뗄 때 중 언제 작동할지 정합니다
+malilib.config.comment.keybind_settings.context	选择快捷键在什么范围内能够响应	選擇快速鍵可在遊戲中或介面中觸發	게임 중과 GUI 안 중 어디에서 작동할지 정합니다
+malilib.config.comment.keybind_settings.allow_empty_keybind	空按键是否有效\n（开启后空按键将始终视为触发）	空按鍵是否有效\n（啟用後空按鍵將始終視為觸發）	빈 단축키를 유효한 것으로 볼지 정합니다\n(항상 눌린 것으로 처리됩니다)
+malilib.config.comment.keybind_settings.allow_extra_keys	按住其他按键时是否仍可触发	按住其他按鍵時是否仍可觸發	다른 키를 함께 누르고 있어도 작동할지 정합니다
+malilib.config.comment.keybind_settings.order_sensitive	绑定的按键是否需要按照特定顺序按下	按鍵是否需依照特定順序按下	지정한 순서대로 눌러야 하는지 정합니다
+malilib.config.comment.keybind_settings.exclusive	开启后，如果之前已触发其他按键绑定则不会触发。\n松开所有按键后重置。	啟用後，若先前已觸發其他按鍵綁定則不會觸發。\n放開所有按鍵後重設。	켜면 먼저 다른 단축키가 작동한 경우에는 작동하지 않습니다.\n모든 키를 떼면 초기화됩니다.
+malilib.config.comment.keybind_settings.cancel_further	触发时，不再将最后按下的按键传递给 Minecraft	觸發時，不再將最後按下的按鍵傳給 Minecraft	작동했을 때 마지막으로 누른 키를 게임에 전달하지 않습니다
+malilib.gui.label.yes	是	是	예
+malilib.gui.label.no	否	否	아니요
+malilib.gui.button.hover.hold_shift_for_info	按住 Shift 查看更多信息	按住 Shift 查看更多資訊	Shift 키를 누르면 자세한 정보를 표시합니다
+minihud.gui.button.shape_renderer_toggle	形状渲染器：%s	形狀渲染器：%s	도형 렌더러: %s
+minihud.gui.button.shape_entry.enabled	启用：%s	啟用：%s	사용: %s

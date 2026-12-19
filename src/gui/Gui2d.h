@@ -13,6 +13,8 @@ class ItemStack;
 class Font;
 class MinecraftUIRenderContext;
 
+#include "gui/Sprites.h"
+
 namespace minihud::gui {
 
 struct ItemIcon {
@@ -53,6 +55,9 @@ public:
     float textWidth(std::string const& s, float scale = 1.0f);
     [[nodiscard]] static float fontHeight() { return 9.f; }
     void  flush();
+    // Parts of a sheet of the Java style, in layout units; false when its
+    // texture is not available.
+    bool sprites(sprites::Sheet sheet, std::vector<sprites::Quad> quads);
     // Draws item icons like an inventory slot (gui/ItemIcons.cpp). Pass the
     // same ItemStack objects every frame: the game builds a block's icon mesh
     // over several frames, and a new copy each frame draws it as a sliver.
@@ -84,14 +89,12 @@ private:
     [[nodiscard]] float snap(float v) const; // layout -> view units, on a pixel
 };
 
-// The width of a text for laying out widgets before anything is drawn: the
-// width the font measured last time (Gui2d::textWidth), else an estimate
-// (6 per ASCII character, 11 per other character, like Japanese).
+// The width of a text for laying out widgets: measured with the font of the
+// screen being laid out (setLayoutGui), else the width the game font measured
+// before or an estimate (6 per ASCII character, 11 per other character).
 [[nodiscard]] float layoutTextWidth(std::string const& s);
-// True once after a text was measured for the first time (re-layout then).
-[[nodiscard]] bool takeTextWidthsChanged();
-// While the screens use the Ore UI font, layoutTextWidth measures with it
-// (`unitPixels`: screen pixels per layout unit; 0: off).
-void setLayoutFont(float unitPixels);
+// The context layoutTextWidth measures with while a screen is laid out and
+// drawn (nullptr: none).
+void setLayoutGui(Gui2d* g);
 
 } // namespace minihud::gui

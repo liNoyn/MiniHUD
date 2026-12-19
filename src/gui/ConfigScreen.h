@@ -10,6 +10,7 @@
 #include <string>
 
 #include "gui/Widgets.h"
+#include "input/KeyBind.h"
 
 namespace minihud::gui {
 
@@ -29,6 +30,9 @@ public:
 
 private:
     void setTab(std::size_t tab);
+    void initJava();
+    void addSearchField(Rect r);
+    void setSearchOpen(bool open);
     void scrollTo(int row);
 
     Rect        mList{};      // the list area
@@ -45,7 +49,15 @@ private:
     std::size_t mSearchCaret   = 0;
     std::string mLangCode; // the language the screen was laid out in
     TextField*  mSearchField   = nullptr;
+    // Java style: the search field opens with the magnifier button, with a
+    // key bind button that filters by hotkey (malilib WidgetSearchBarConfigs)
+    bool        mSearchOpen = false;
+    KeyBind     mSearchKeys;
 };
+
+// malilib's tab buttons (Java style), wrapping onto more lines; returns the
+// y of the last line.
+float addJavaTabs(Screen& screen, std::size_t selected);
 
 void openConfigScreen();
 

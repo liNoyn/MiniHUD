@@ -185,6 +185,23 @@ game font is the fallback. For Chinese and Korean the Windows fonts are used
 for the CJK text (Microsoft YaHei UI / Microsoft JhengHei UI / Malgun Gothic,
 which also cover the characters Noto Sans JP lacks).
 
+`configScreenStyle` (a port option) switches the look between this one
+(`ore_ui`, the default) and `java`, which follows malilib's own screens
+(branch `pre-rewrite/fabric/1.21.1-masa`): the positions, sizes and colors of
+GuiConfigsBase, WidgetConfigOption, WidgetSearchBarConfigs, GuiScrollBar and
+MiniHUD's GuiConfigs / GuiShapeManager, its icons, the slider / text field
+switch of numbers, hotkeys captured in their button (`> K <`; a click or
+Escape ends it, Escape as the first key clears it), gold for overlapping
+hotkeys, the search by hotkey and the advanced key bind settings dialog.
+Differences: the search by hotkey hides the options without a hotkey, long
+tooltips are wrapped, there is no color editor dialog, and the shape editor
+keeps the port's one option per row layout. `theme::useStyle()` replaces the
+palette and metrics. The images are in `gui/Sprites.cpp`: the stone buttons
+are the ones of the game's own `textures/gui/gui.png`, drawn like Java's nine
+slice. It is read from the game (or the resource pack in use) and is not
+bundled; the mod draws similar buttons itself if it is missing. The icons are
+malilib's, from its `gui_widgets.png` (LGPL-3.0, `src/gui/MalilibIcons.inc`).
+
 The strings come in English, Japanese, Chinese (simplified / traditional) and
 Korean (`assets/lang/<code>.json` from the translations of sakura-ryoko's
 MiniHUD and malilib, mapped by `tools/gen_lang.py`; `<code>.port.json` for

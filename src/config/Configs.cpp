@@ -132,6 +132,7 @@ IntegerConfig MAP_PREVIEW_SIZE("mapPreviewSize", 160, 16, 512);
 // port: screen pixels per layout unit of the MiniHUD screens; 0 = from the
 // window height (about the size of Item Scroller's screens)
 DoubleConfig  CONFIG_SCREEN_SCALE("configScreenScale", 0.0, 0.0, 8.0);
+OptionConfig  CONFIG_SCREEN_STYLE("configScreenStyle", uiStyleValues(), static_cast<int>(UiStyle::ORE_UI));
 BooleanConfig INVENTORY_PREVIEW_ENABLED("inventoryPreviewEnabled", false);
 BooleanConfig HUD_DISPLAY_CHAT("hudDisplayChat", true);
 BooleanConfig HUD_DISPLAY_INVENTORY("hudDisplayInventory", false);
@@ -282,6 +283,7 @@ std::vector<Category> buildCategories() {
                         &DEBUG_MESSAGES,
                         &DEBUG_RENDERER_RADIUS,
                         &CONFIG_SCREEN_SCALE,
+                        &CONFIG_SCREEN_STYLE,
                         &DURATION_FORMAT_STRING,
                         &DURATION_FORMAT_TYPE,
                         &FOOD_TOOLTIPS,

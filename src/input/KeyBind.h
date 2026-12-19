@@ -79,6 +79,8 @@ public:
 
     [[nodiscard]] bool isModified() const;
     void               resetToDefault();
+    // malilib KeybindMulti.overlaps: pressing this bind's keys also matches `other`.
+    [[nodiscard]] bool overlaps(KeyBind const& other) const;
 
     // True while the combination is held (and, for an empty bind with allowEmpty, always).
     [[nodiscard]] bool isKeyBindHeld() const;

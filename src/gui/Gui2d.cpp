@@ -132,6 +132,18 @@ void Gui2d::fill(float x1, float y1, float x2, float y2, std::uint32_t argb) {
     mCtx.fillRectangle(r, toColor(argb | 0xFF000000), a);
 }
 
+bool Gui2d::sprites(sprites::Sheet sheet, std::vector<sprites::Quad> quads) {
+    flush();
+    for (auto& q : quads) {
+        float const x = snap(q.x), y = snap(q.y);
+        q.w = snap(q.x + q.w) - x;
+        q.h = snap(q.y + q.h) - y;
+        q.x = x;
+        q.y = y;
+    }
+    return sprites::draw(mCtx, sheet, quads);
+}
+
 void Gui2d::outline(float x1, float y1, float x2, float y2, std::uint32_t argb) {
     fill(x1, y1, x2, y1 + 1, argb);
     fill(x1, y2 - 1, x2, y2, argb);
@@ -177,7 +189,6 @@ void Gui2d::text(std::string const& s, float x, float y, std::uint32_t argb, boo
 
 namespace {
 std::unordered_map<std::string, float> gWidths;
-bool                                   gWidthsChanged = false;
 } // namespace
 
 float Gui2d::textWidth(std::string const& s, float scale) {
@@ -187,21 +198,20 @@ float Gui2d::textWidth(std::string const& s, float scale) {
     std::string const plain = str::stripFormatting(s);
     auto              it    = gWidths.find(plain);
     if (it == gWidths.end()) {
-        it             = gWidths.emplace(plain, static_cast<float>(mCtx.getLineLength(font(), plain, 1.0f, false))).first;
-        gWidthsChanged = true;
+        it = gWidths.emplace(plain, static_cast<float>(mCtx.getLineLength(font(), plain, 1.0f, false))).first;
     }
     return it->second * scale;
 }
 
 namespace {
-float gLayoutUnitPixels = 0.f;
+Gui2d* gLayoutGui = nullptr;
 }
 
-void setLayoutFont(float unitPixels) { gLayoutUnitPixels = unitPixels > 0.f && ui_font::available() ? unitPixels : 0.f; }
+void setLayoutGui(Gui2d* g) { gLayoutGui = g; }
 
 float layoutTextWidth(std::string const& s) {
+    if (gLayoutGui) return gLayoutGui->textWidth(s);
     std::string const plain = str::stripFormatting(s);
-    if (gLayoutUnitPixels > 0.f) return ui_font::width(plain) / gLayoutUnitPixels;
     if (auto it = gWidths.find(plain); it != gWidths.end()) return it->second;
     float w = 0.f;
     for (std::size_t i = 0; i < plain.size(); ++i) {
@@ -210,12 +220,6 @@ float layoutTextWidth(std::string const& s) {
         else if ((c & 0xC0) == 0xC0) w += 11.f; // the first byte of a multi-byte character
     }
     return w;
-}
-
-bool takeTextWidthsChanged() {
-    bool const changed = gWidthsChanged;
-    gWidthsChanged     = false;
-    return changed;
 }
 
 } // namespace minihud::gui

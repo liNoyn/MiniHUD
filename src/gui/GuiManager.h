@@ -20,6 +20,8 @@ public:
     void uninstall();
 
     void open(std::unique_ptr<Screen> s);
+    // Shows `s` instead of the top screen.
+    void replace(std::unique_ptr<Screen> s);
     void back();
     void closeAll();
     [[nodiscard]] bool    isOpen() const { return !mStack.empty(); }

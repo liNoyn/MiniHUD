@@ -113,6 +113,17 @@ void KeyBind::setKeys(std::vector<int> keys) {
     mPressed = false;
 }
 
+bool KeyBind::overlaps(KeyBind const& other) const {
+    auto const &a = mKeys, &b = other.mKeys;
+    if (&other == this || a.empty() || b.empty() || b.size() > a.size()) return false;
+    auto const &s1 = mSettings, &s2 = other.mSettings;
+    if (s1.context != KeyContext::ANY && s2.context != KeyContext::ANY && s1.context != s2.context) return false;
+    if (s1.activateOn != KeyAction::BOTH && s2.activateOn != KeyAction::BOTH && s1.activateOn != s2.activateOn) return false;
+    if (!s2.allowExtraKeys && b.size() < a.size() && a[0] != b[0]) return false;
+    if (s1.orderSensitive && s2.orderSensitive) return std::search(a.begin(), a.end(), b.begin(), b.end()) != a.end();
+    return std::all_of(b.begin(), b.end(), [&a](int k) { return std::find(a.begin(), a.end(), k) != a.end(); });
+}
+
 bool KeyBind::isModified() const {
     bool ok = false;
     return mKeys != parseKeys(mDefaultKeys, ok) || !(mSettings == mDefaultSettings);

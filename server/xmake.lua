@@ -10,7 +10,7 @@ set_license("LGPL-3.0-only")
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-local miniHudVersion = "0.2.0"
+local miniHudVersion = "0.3.0"
 
 option("target_type")
     set_default("server")

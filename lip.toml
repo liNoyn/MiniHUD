@@ -1,11 +1,12 @@
 format = 4
 id = "github.com/liNoyn/MiniHUD"
-version = "0.2.0"
+version = "0.3.0"
 
 [info]
 name = "MiniHUD"
 description = "An unofficial Bedrock Edition (LeviLamina Client) port of maruohon's MiniHUD: info lines HUD and world overlays."
 tags = ["platform:levilamina", "type:mod", "client", "hud", "utility", "info-display"]
+logo = "https://raw.githubusercontent.com/liNoyn/MiniHUD/main/assets/icon.png"
 
 # Client only.
 [[variants.""]]

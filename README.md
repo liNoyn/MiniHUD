@@ -4,7 +4,9 @@
 
 # MiniHUD for LeviLamina
 
-**Version 0.2.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+<p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
+
+**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/maruohon/minihud)** for the LeviLamina client on Minecraft Bedrock Edition 26.60.
 
@@ -46,7 +48,7 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
   can-spawn sphere (24) and more. Render type, block snap, and layer range are supported, and shapes are saved per world.
 - **Config screen**: the same tabs as MiniHUD, with search (`modified` lists the changed options), reset,
   tooltips, sliders and a key assignment dialog. Laid out like Item Scroller's screen in an Ore UI style,
-  with the text drawn in Noto Sans JP.
+  with the text drawn in Noto Sans JP. "Config Screen Style" switches to a Java style like malilib's screens.
 - **Languages**: English, Japanese, Chinese (simplified / traditional) and Korean. Follows the game language
   by default; switch it with "Language" in the config screen.
 - **`/minihud` command** (client-side): open the screen, view and change settings.
@@ -125,7 +127,8 @@ The output is placed in `server/bin/MiniHUD-Server/`. Copy the folder into the s
 
 - [MiniHUD](https://github.com/maruohon/minihud) by masa (maruohon) (LGPL-3.0): the Java mod this ports — feature design, option names and defaults, info line formats, and the overlay and shape algorithms.
 - [MiniHUD 1.21](https://github.com/sakura-ryoko/minihud) by sakura-ryoko and contributors (LGPL-3.0): the 1.21 features, and the Japanese, Chinese and Korean translations used here.
-- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): the config option model, keybind semantics and config GUI layout.
+- [malilib](https://github.com/maruohon/malilib) by masa (maruohon) (LGPL-3.0): the config option model, keybind semantics, config GUI layout and the icons of the Java style screens.
+- The mod icon: the icon of masa's [MiniHUD](https://github.com/maruohon/minihud) (LGPL-3.0).
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: the mod loader and build tools.
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): the world rendering technique and the slime chunk check.
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD drawing, the GUI screen overlay approach, and server sampling and ping patterns.

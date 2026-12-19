@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -109,6 +110,7 @@ bool Button::mouseClicked(float x, float y, MouseButton b) {
 // ---- Switch
 
 float Switch::layoutWidth() {
+    if (theme::isJava()) return 60.f;
     return theme::kSwitchW + 5.f + std::max(layoutTextWidth(tr("minihud.gui.label.on")), layoutTextWidth(tr("minihud.gui.label.off"))) + 2.f;
 }
 
@@ -117,6 +119,11 @@ void Switch::render(Gui2d& g, float mx, float my) {
     bool const  on  = mGet && mGet();
     bool const  hot = enabled && rect.contains(mx, my);
     float const cy  = rect.y + rect.h / 2.f;
+    if (theme::isJava()) { // malilib's ConfigButtonBoolean
+        theme::button(g, {rect.x, cy - theme::kCtlH / 2.f, rect.w, theme::kCtlH}, on ? "true" : "false",
+                      enabled ? theme::ButtonStyle::Gray : theme::ButtonStyle::Off, hot, on ? 0xFF00AA00 : 0xFFAA0000);
+        return;
+    }
     theme::drawSwitch(g, rect.x, cy - theme::kSwitchH / 2.f, on, hot, enabled);
     if (showState) {
         std::string const t = tr(on ? "minihud.gui.label.on" : "minihud.gui.label.off");
@@ -214,7 +221,8 @@ void TextField::render(Gui2d& g, float mx, float my) {
     std::string shown = value.substr(mViewStart);
     while (!shown.empty() && g.textWidth(shown) > inner) shown.erase(prevChar(shown, shown.size()));
     if (mFocused && mSelectAll && !shown.empty()) theme::fill(g, {tx, ty - 1.f, g.textWidth(shown), g.lineHeight() + 2.f}, theme::kSelection);
-    g.text(shown, tx, ty, enabled ? theme::kText : theme::kOffText, false);
+    bool const java = theme::isJava();
+    g.text(shown, tx, ty, !enabled ? theme::kOffText : java ? 0xFFE0E0E0 : theme::kText, java);
     for (std::size_t i = 0;; i = nextChar(shown, i)) {
         mStops.emplace_back(mViewStart + i, i == 0 ? 0.f : g.textWidth(shown.substr(0, i)));
         if (i >= shown.size()) break;
@@ -345,12 +353,83 @@ bool TextField::charTyped(std::string const& s) {
     return true;
 }
 
+// ---- DropDown
+
+namespace {
+constexpr float kDropBar = 10.f; // the list's scroll bar
+}
+
+int DropDown::shown() const { return std::min(10, static_cast<int>(mEntries.size())); }
+
+void DropDown::render(Gui2d& g, float, float) {
+    if (!visible) return;
+    Rect const box{rect.x + 1.f, rect.y, rect.w - 2.f, rect.h - 1.f};
+    theme::fill(g, box, 0xFFC0C0C0);
+    theme::fill(g, theme::inset(box, 1.f), 0xFF101010);
+    int const i = mGet ? mGet() : -1;
+    g.text(i >= 0 && i < static_cast<int>(mEntries.size()) ? mEntries[static_cast<std::size_t>(i)] : "-", rect.x + 4.f, theme::textY(g, rect.y, rect.h),
+           0xFFE0E0E0, false);
+    if (!mOpen) theme::icon(g, theme::Icon::ArrowDown, rect.x + rect.w - 16.f, rect.y + 2.f);
+}
+
+void DropDown::renderOverlay(Gui2d& g, float mx, float my) {
+    if (!mOpen) return;
+    int const   n   = shown();
+    float const top = rect.y + rect.h;
+    theme::fillLarge(g, rect.x, top, rect.x + rect.w, top + static_cast<float>(n) * rect.h + 2.f, 0xFF101010);
+    g.outline(rect.x, top, rect.x + rect.w, top + static_cast<float>(n) * rect.h + 2.f, 0xFFE0E0E0);
+    float const barX = rect.x + rect.w - kDropBar - 1.f;
+    for (int i = 0; i < n; ++i) {
+        Rect const row{rect.x + 1.f, top + 1.f + static_cast<float>(i) * rect.h, barX - rect.x - 1.f, rect.h};
+        theme::fill(g, row, row.contains(mx, my) ? 0x60FFFFFF : ((mScroll + i) & 1) != 0 ? 0x20FFFFFF : 0x30FFFFFF);
+        g.text(mEntries[static_cast<std::size_t>(mScroll + i)], rect.x + 4.f, theme::textY(g, row.y, row.h), 0xFFE0E0E0, false);
+    }
+    Rect const  track{barX, top + 1.f, kDropBar, static_cast<float>(n) * rect.h};
+    float const total = static_cast<float>(std::max<std::size_t>(1, mEntries.size()));
+    float const bar   = std::floor((track.h - 2.f) * std::min(1.f, static_cast<float>(n) / total));
+    int const   maxS  = std::max(1, static_cast<int>(mEntries.size()) - n);
+    theme::scrollBar(g, track, track.y + 1.f + (track.h - 2.f - bar) * static_cast<float>(mScroll) / static_cast<float>(maxS), bar, false);
+}
+
+bool DropDown::mouseClicked(float x, float y, MouseButton) {
+    if (!visible || !enabled) return false;
+    if (!mOpen) {
+        if (!rect.contains(x, y)) return false;
+        mOpen = true;
+        return true;
+    }
+    float const top = rect.y + rect.h + 1.f;
+    int const   i   = y < top ? -1 : static_cast<int>((y - top) / rect.h);
+    if (i >= 0 && i < shown() && x >= rect.x && x < rect.x + rect.w) {
+        if (x >= rect.x + rect.w - kDropBar - 1.f) return true; // the scroll bar: use the wheel
+        if (mSet) mSet(mScroll + i);
+    }
+    mOpen = false;
+    return true;
+}
+
+bool DropDown::mouseScrolled(float, float, int dir) {
+    if (!mOpen) return false;
+    mScroll = std::clamp(mScroll - dir, 0, static_cast<int>(mEntries.size()) - shown());
+    return true;
+}
+
+bool DropDown::keyPressed(int vk) {
+    if (!mOpen) return false;
+    if (vk == keys::ESCAPE) mOpen = false;
+    return true;
+}
+
 // ---- Slider
 
 void Slider::render(Gui2d& g, float mx, float my) {
     if (!visible) return;
     if (mDragging && mSet) mSet(std::clamp((mx - rect.x - theme::kKnobW / 2.f) / std::max(1.f, rect.w - theme::kKnobW), 0.f, 1.f));
     theme::slider(g, rect, mGet ? mGet() : 0.f, mDragging || (enabled && rect.contains(mx, my)));
+    if (valueText) {
+        std::string const t = valueText();
+        g.text(t, std::floor(rect.x + rect.w / 2.f - g.textWidth(t) / 2.f), theme::textY(g, rect.y, rect.h), 0xFFFFFFA0, false);
+    }
 }
 
 bool Slider::mouseClicked(float x, float y, MouseButton b) {
@@ -383,6 +462,10 @@ Widget* Screen::modalWidget() const {
 
 void Screen::layoutWindow() {
     mWindow      = theme::windowRect(width, height);
+    if (theme::isJava()) {
+        mCloseButton = {};
+        return;
+    }
     Rect const b = theme::inset(mWindow, 1.f);
     mCloseButton = {b.x + b.w - theme::kPad - theme::kCtlH, b.y + (theme::kHeaderH - 1.f - theme::kCtlH) / 2, theme::kCtlH, theme::kCtlH};
 }
@@ -452,8 +535,11 @@ bool Screen::mouseReleased(float x, float y, MouseButton b) {
 }
 
 bool Screen::mouseScrolled(float x, float y, float delta) {
-    if (modalWidget()) return true;
     int const dir = delta > 0 ? 1 : -1;
+    if (Widget* m = modalWidget()) {
+        m->mouseScrolled(x, y, dir);
+        return true;
+    }
     for (auto it = widgets.rbegin(); it != widgets.rend(); ++it) {
         if ((*it)->mouseScrolled(x, y, dir)) return true;
     }
