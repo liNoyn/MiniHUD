@@ -40,13 +40,8 @@ public:
     [[nodiscard]] float scale() const { return mScale; }
     // Screen pixels per game GUI unit (the game's GUI scale).
     [[nodiscard]] float pixelsPerGuiUnit() const { return mPixelsPerUnit; }
-    // The MiniHUD screens draw their text with the Ore UI font (gui/UiFont.h)
-    // instead of the game font: `lineHeight` layout units high, without the
-    // shadow. Off by default (the HUD keeps the game font).
-    void                setUiFont(bool on, float lineHeight = 10.5f);
-    [[nodiscard]] bool  uiFont() const { return mUiFont; }
     // The height of a text line in layout units.
-    [[nodiscard]] float lineHeight() const { return mUiFont ? mLineHeight : 8.f; }
+    [[nodiscard]] static constexpr float lineHeight() { return 8.f; }
 
     void fill(float x1, float y1, float x2, float y2, std::uint32_t argb);
     void outline(float x1, float y1, float x2, float y2, std::uint32_t argb);
@@ -55,7 +50,7 @@ public:
     float textWidth(std::string const& s, float scale = 1.0f);
     [[nodiscard]] static float fontHeight() { return 9.f; }
     void  flush();
-    // Parts of a sheet of the Java style, in layout units; false when its
+    // Parts of a sheet, in layout units; false when its
     // texture is not available.
     bool sprites(sprites::Sheet sheet, std::vector<sprites::Quad> quads);
     // Draws item icons like an inventory slot (gui/ItemIcons.cpp). Pass the
@@ -65,10 +60,12 @@ public:
 
 private:
     Font& font();
+    float runWidth(std::string const& s); // of a text in one font, at scale 1
 
     MinecraftUIRenderContext& mCtx;
     ClientInstance&           mClient;
     Font*                     mFont        = nullptr;
+    bool                      mSmooth      = false; // the font of the game's menus
     bool                      mTextPending = false;
     float                     mWidth       = 0;
     float                     mHeight      = 0;
@@ -76,15 +73,6 @@ private:
     float                     mBaseHeight  = 0;
     float                     mScale       = 1;
     float                     mPixelsPerUnit = 1;
-    bool                      mUiFont        = false;
-    float                     mLineHeight    = 10.5f;
-    struct UiRun {
-        std::string   text;
-        float         x, y; // screen pixels
-        std::uint32_t color;
-    };
-    std::vector<UiRun> mUiRuns;
-    void               flushUiText();
 
     [[nodiscard]] float snap(float v) const; // layout -> view units, on a pixel
 };

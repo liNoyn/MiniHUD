@@ -181,6 +181,11 @@ bool isInGame() {
     return ci && ci->getLocalPlayer() != nullptr && ci->getTopScreenName() == "hud_screen";
 }
 
+bool isOnTitle() {
+    auto ci = ll::service::getClientInstance();
+    return ci && ci->getLocalPlayer() == nullptr && ci->getTopScreenName() == "start_screen";
+}
+
 void startCapture(std::function<void(int, bool)> cb) { gCapture = std::move(cb); }
 void stopCapture() { gCapture = nullptr; }
 bool isCapturing() { return static_cast<bool>(gCapture); }

@@ -19,6 +19,7 @@ void uninstall();
 
 // True when the game's own HUD is the top screen (malilib "in game").
 [[nodiscard]] bool isInGame();
+[[nodiscard]] bool isOnTitle(); // the title screen, outside a world
 
 // Key capture for editing a hotkey in the config screen: while active,
 // every key goes to the callback (down/up) and nothing else sees it.

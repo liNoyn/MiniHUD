@@ -117,11 +117,11 @@ extern BooleanConfig MAP_PREVIEW;
 extern BooleanConfig MAP_PREVIEW_REQUIRE_SHIFT;
 extern IntegerConfig MAP_PREVIEW_SIZE;
 extern DoubleConfig  CONFIG_SCREEN_SCALE; // port: size of the MiniHUD screens
-extern OptionConfig  CONFIG_SCREEN_STYLE; // port: their look (UiStyle)
 extern BooleanConfig INVENTORY_PREVIEW_ENABLED;
 // MiniHUD 1.21: HUD and info line options
 extern BooleanConfig HUD_DISPLAY_CHAT;
 extern BooleanConfig HUD_DISPLAY_INVENTORY;
+extern BooleanConfig HARNESS_HUD_LINES; // port: the lines of other mods (mod/HarnessLink.h)
 extern OptionConfig  SPEED_UNITS;
 extern StringConfig  BLOCK_POS_FORMAT;
 extern OptionConfig  DATE_FORMAT_TYPE;

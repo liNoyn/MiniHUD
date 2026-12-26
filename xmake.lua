@@ -3,7 +3,7 @@ set_license("LGPL-3.0-only")
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-local miniHudVersion = "0.3.0"
+local miniHudVersion = "0.4.0"
 
 -- MiniHUD is a client-side mod (like the original). The option is kept
 -- because LeviBuildScript's link/pack rules read it; "client" is the only
@@ -22,6 +22,7 @@ if not has_config("vs_runtime") then
 end
 
 target("MiniHUD")
+    add_shflags("/PDBALTPATH:%_PDB%", {force = true}) -- keeps the path of the build folder out of the DLL
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {modVersion = miniHudVersion})
     add_defines('MINIHUD_VERSION="' .. miniHudVersion .. '"')
@@ -44,7 +45,7 @@ target("MiniHUD")
         )
         set_toolchains("clang-cl")
         -- Process memory for the Memory Usage info line.
-        add_syslinks("psapi", "user32", "gdi32") -- user32: the clipboard of the text fields; gdi32: the UI font
+        add_syslinks("psapi", "user32", "gdi32") -- user32: the clipboard of the text fields
     end
     add_packages("levilamina")
     set_kind("shared")
@@ -52,7 +53,7 @@ target("MiniHUD")
     set_symbols("debug")
     add_headerfiles("src/**.h")
     add_files("src/**.cpp")
-    add_includedirs("src")
+    add_includedirs("src", "third_party")
     after_build(function (target)
         local dest = path.join(os.projectdir(), "bin", target:name())
         os.mkdir(path.join(dest, "assets"))

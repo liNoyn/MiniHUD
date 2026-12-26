@@ -15,6 +15,8 @@
 #include "input/InputHandler.h"
 #include "mod/Command.h"
 #include "mod/Events.h"
+#include "mod/HarnessLink.h"
+#include "mod/MenuLink.h"
 #include "mod/Hotkeys.h"
 #include "render/Overlays.h"
 #include "render/WorldRenderer.h"
@@ -53,11 +55,14 @@ bool MiniHud::enable() {
     ok &= tooltips::install();
     ok &= previews::install();
     if (!ok) log::warn("Some MiniHUD hooks could not be installed; parts of the mod may not work");
+    harness_link::connect();
     log::info("MiniHUD {} enabled", MINIHUD_VERSION);
     return true;
 }
 
 bool MiniHud::disable() {
+    harness_link::disconnect();
+    menu_link::disconnect();
     command::uninstall();
     tooltips::uninstall();
     previews::uninstall();

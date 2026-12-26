@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 // Port of minihud.gui.ConfigScreen (maruohon/minihud, LGPL-3.0) on top of
-// the malilib BaseConfigScreen layout (tab buttons, a search field, a
-// scrolling list of options), laid out and drawn like the config screen of
-// Item Scroller for LeviLamina: a window with a title bar, wrapping tabs, a
-// full width search field, one raised row per option (name, value controls
-// from a common column, reset at the right end).
+// the malilib BaseConfigScreen layout: tab buttons, a search field, a
+// scrolling list of options (name, value controls, reset).
 #pragma once
 
 #include <string>
@@ -30,13 +27,11 @@ public:
 
 private:
     void setTab(std::size_t tab);
-    void initJava();
     void addSearchField(Rect r);
     void setSearchOpen(bool open);
     void scrollTo(int row);
 
     Rect        mList{};      // the list area
-    float       mSeparatorY = 0;
     float       mRowW       = 0;
     int         mVisibleRows = 0;
     int         mRowCount    = 0;
@@ -49,15 +44,15 @@ private:
     std::size_t mSearchCaret   = 0;
     std::string mLangCode; // the language the screen was laid out in
     TextField*  mSearchField   = nullptr;
-    // Java style: the search field opens with the magnifier button, with a
+    // the search field opens with the magnifier button, with a
     // key bind button that filters by hotkey (malilib WidgetSearchBarConfigs)
     bool        mSearchOpen = false;
     KeyBind     mSearchKeys;
 };
 
-// malilib's tab buttons (Java style), wrapping onto more lines; returns the
+// malilib's tab buttons, wrapping onto more lines; returns the
 // y of the last line.
-float addJavaTabs(Screen& screen, std::size_t selected);
+float addTabs(Screen& screen, std::size_t selected);
 
 void openConfigScreen();
 

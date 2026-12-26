@@ -91,26 +91,15 @@ KeyBindButton::KeyBindButton(Rect r, minihud::KeyBind& bind, std::function<void(
 : mBind(bind),
   mOnChange(std::move(onChange)),
   mName(std::move(name)) {
-    rect   = r;
-    mHover = tr("minihud.gui.label.hotkey_hint");
-}
-
-void KeyBindButton::render(Gui2d& g, float mx, float my) {
-    if (!visible) return;
-    bool const unset = mBind.keysString().empty();
-    if (theme::isJava()) {
-        renderJava(g, mx, my);
-        return;
-    }
-    theme::button(g, rect, prettyKeys(mBind), theme::ButtonStyle::Gray, !mCapturing && rect.contains(mx, my),
-                  unset ? theme::kButtonFaint : theme::kButtonText);
+    rect = r;
 }
 
 // malilib ConfigButtonKeybind: the keys are captured in the button itself
-void KeyBindButton::renderJava(Gui2d& g, float mx, float my) {
+void KeyBindButton::render(Gui2d& g, float mx, float my) {
+    if (!visible) return;
     std::string const keysText = rawList(mCapturing && !mKeys.empty() ? mKeys : mBind.keys());
     std::string const s        = mCapturing ? "> §e" + keysText + "§r <" : conflicts(nullptr) ? "§6" + keysText : keysText;
-    theme::button(g, rect, s, theme::ButtonStyle::Gray, rect.contains(mx, my));
+    theme::button(g, rect, s, theme::ButtonStyle::Normal, rect.contains(mx, my));
 }
 
 // Whether the keys overlap another hotkey's (malilib updateConflicts).
@@ -128,57 +117,21 @@ bool KeyBindButton::conflicts(std::string* info) const {
 }
 
 std::string KeyBindButton::hoverText() const {
-    if (!theme::isJava()) return mHover;
     std::string info;
     if (!conflicts(&info)) return {};
     return input::isShiftDown() ? info : "§o" + tr("malilib.gui.button.hover.hold_shift_for_info");
 }
 
-void KeyBindButton::renderOverlay(Gui2d& g, float mx, float my) {
-    if (!mCapturing || theme::isJava()) return;
-    // Item Scroller's key assignment dialog
-    theme::fillLarge(g, 0.f, 0.f, g.width(), g.height(), theme::kBackdrop);
-    std::string const l1 = mName;
-    std::string const l2 = tr("minihud.gui.label.hotkey_capture");
-    std::string const l3 = mKeys.empty() ? std::string("-") : prettyList(mKeys);
-    std::string const cancel = tr("minihud.gui.button.cancel");
-    float const lh = g.lineHeight();
-    float       w  = std::max({g.textWidth(l1), g.textWidth(l2), g.textWidth(l3)}) + 32.f;
-    w              = std::max(w, 180.f);
-    float const h  = theme::kHeaderH + 10.f + 3.f * (lh + 5.f) + theme::kCtlH + 10.f;
-    Rect const  r{std::round((g.width() - w) / 2), std::round((g.height() - h) / 2), w, h};
-    theme::fill(g, r, theme::kEdge);
-    Rect const body = theme::inset(r, 1.f);
-    theme::fill(g, body, theme::kPanel);
-    Rect const hd{body.x, body.y, body.w, theme::kHeaderH};
-    theme::fill(g, hd, theme::kHeader);
-    theme::fill(g, {hd.x, hd.y + hd.h - 1.f, hd.w, 1.f}, theme::kEdge);
-    std::string const title = tr("minihud.gui.title.hotkey_capture");
-    g.text(title, hd.x + (hd.w - g.textWidth(title)) / 2, theme::textY(g, hd.y, hd.h - 1.f), theme::kText, false);
-    float y = hd.y + hd.h + 10.f;
-    g.text(l1, body.x + 10.f, y, theme::kText, false);
-    y += lh + 5.f;
-    g.text(l2, body.x + 10.f, y, theme::kTextDim, false);
-    y += lh + 5.f;
-    g.text(l3, body.x + 10.f, y, theme::kGreenText, false);
-    y += lh + 5.f;
-    float const cw = theme::buttonWidth(g, cancel);
-    mCancel        = {body.x + body.w - 10.f - cw, y, cw, theme::kCtlH};
-    theme::button(g, mCancel, cancel, theme::ButtonStyle::Gray, mCancel.contains(mx, my));
-}
-
 bool KeyBindButton::mouseClicked(float x, float y, MouseButton b) {
     if (mCapturing) {
-        // Java: a click anywhere ends it and keeps the keys pressed so far
-        if (theme::isJava()) finish(!mKeys.empty());
-        else if (b == MouseButton::Left && mCancel.contains(x, y)) finish(false);
+        // a click anywhere ends it and keeps the keys pressed so far
+        finish(!mKeys.empty());
         return true;
     }
     if (!visible || !enabled || !rect.contains(x, y)) return false;
     if (b == MouseButton::Left) {
         mCapturing = true;
         mKeys.clear();
-        mHeld.clear();
     } else if (b == MouseButton::Right) {
         mBind.clearKeys();
         if (mOnChange) mOnChange();
@@ -190,22 +143,16 @@ bool KeyBindButton::keyPressed(int vk) {
     if (!mCapturing) return false;
     if (vk == keys::ESCAPE) {
         // malilib: ends it; as the first key it clears the hotkey
-        finish(theme::isJava());
+        finish(true);
         return true;
     }
     int const key = keys::normalize(vk);
     if (std::find(mKeys.begin(), mKeys.end(), key) == mKeys.end()) mKeys.push_back(key);
-    if (std::find(mHeld.begin(), mHeld.end(), key) == mHeld.end()) mHeld.push_back(key);
     return true;
 }
 
-bool KeyBindButton::keyReleased(int vk) {
-    if (!mCapturing) return false;
-    std::erase(mHeld, keys::normalize(vk));
-    // (malilib goes on until Escape or a click)
-    if (!theme::isJava() && mHeld.empty() && !mKeys.empty()) finish(true); // all released: keep the combination
-    return true;
-}
+// (malilib goes on until Escape or a click)
+bool KeyBindButton::keyReleased(int) { return mCapturing; }
 
 void KeyBindButton::finish(bool commit) {
     mCapturing = false;
@@ -214,7 +161,6 @@ void KeyBindButton::finish(bool commit) {
         if (mOnChange) mOnChange();
     }
     mKeys.clear();
-    mHeld.clear();
 }
 
 // ---------------------------------------------------------------- KeyBindSettingsButton
@@ -299,13 +245,13 @@ void KeyBindSettingsButton::renderOverlay(Gui2d& g, float mx, float my) {
             g,
             button,
             flag ? (*flag ? "true" : "false") : i == 0 ? actionText(s.activateOn) : contextText(s.context),
-            theme::ButtonStyle::Gray,
+            theme::ButtonStyle::Normal,
             button.contains(mx, my),
             !flag ? 0 : *flag ? 0xFF00AA00 : 0xFFAA0000
         );
         if (Rect{x, y, labelW, 20.f}.contains(mx, my)) tip = tr(std::string("malilib.config.comment.keybind_settings.") + kSettingNames[i]);
     }
-    if (!tip.empty()) theme::tooltip(g, g.width(), g.height(), mx, my, tip);
+    if (!tip.empty()) theme::tooltip(g, g.width(), mx, my, tip);
 }
 
 bool KeyBindSettingsButton::mouseClicked(float x, float y, MouseButton b) {
@@ -346,19 +292,10 @@ bool KeyBindSettingsButton::keyPressed(int vk) {
 
 void ColorIndicator::render(Gui2d& g, float, float) {
     if (!visible) return;
-    if (theme::isJava()) { // malilib WidgetColorIndicator: the color without its alpha
-        theme::fill(g, rect, 0xFFFFFFFF);
-        theme::fill(g, theme::inset(rect, 1.f), 0xFF000000);
-        theme::fill(g, theme::inset(rect, 2.f), 0xFF000000 | mColor());
-        return;
-    }
-    theme::fill(g, rect, theme::kFaint);
-    Rect const in = theme::inset(rect, 1.f);
-    // checkerboard under the color, so the alpha is visible
-    theme::fill(g, in, 0xFF000000);
-    theme::fill(g, {in.x, in.y, in.w / 2, in.h / 2}, 0xFFC0C0C0);
-    theme::fill(g, {in.x + in.w / 2, in.y + in.h / 2, in.w / 2, in.h / 2}, 0xFFC0C0C0);
-    theme::fill(g, in, mColor());
+    // malilib WidgetColorIndicator: the color without its alpha
+    theme::fill(g, rect, 0xFFFFFFFF);
+    theme::fill(g, theme::inset(rect, 1.f), 0xFF000000);
+    theme::fill(g, theme::inset(rect, 2.f), 0xFF000000 | mColor());
 }
 
 // ---------------------------------------------------------------- editors
@@ -396,21 +333,19 @@ TextField& addTextEditor(Screen& screen, config::ConfigOption& option, Rect r) {
         changed();
         return true;
     };
-    if (!theme::isJava()) field.mHover = tr("minihud.gui.label.field_hint");
     return field;
 }
 
 float step(double range) { return range <= 2.0 ? 0.01f : range <= 100.0 ? 0.1f : 1.f; }
 
-// malilib IConfigSlider: the numbers edited with a slider in the Java style
-// (a text field by default; not saved, like there).
+// malilib IConfigSlider: the numbers edited with a slider (a text
+// field by default; not saved, like there).
 std::unordered_set<config::ConfigOption const*> gUseSlider;
 
-// A number field and, when there is room and a range, a slider (Item
-// Scroller). Java style: one of the two and a button that switches them.
+// A number field or, when there is a range, a slider, and a button that
+// switches between them.
 void addNumberEditor(Screen& screen, config::ConfigOption& option, float x, float cy, float avail) {
     using config::Kind;
-    bool const java = theme::isJava();
     bool const isInt = option.kind() == Kind::Integer;
     double     lo = 0, hi = 0;
     if (isInt) {
@@ -423,44 +358,21 @@ void addNumberEditor(Screen& screen, config::ConfigOption& option, float x, floa
         hi      = c.getMax();
     }
     double const range = hi - lo;
-    auto wheel = [&option, isInt, range](int dir) {
-        double const mult = input::isShiftDown() ? 10.0 : 1.0;
-        if (isInt) {
-            auto& c = static_cast<config::IntegerConfig&>(option);
-            c.setIntegerValue(c.getIntegerValue() + static_cast<int>(dir * mult));
-        } else {
-            auto& c = static_cast<config::DoubleConfig&>(option);
-            c.setDoubleValue(c.getDoubleValue() + dir * mult * step(range));
+    float const w         = avail - 18.f;
+    float const top       = cy - theme::kCtlH / 2;
+    bool const  useSlider = range > 0 && gUseSlider.contains(&option);
+    screen.add<IconButton>(
+        Rect{x + w + 2.f, top + 2.f, 16.f, 16.f},
+        useSlider ? theme::Icon::TextField : theme::Icon::Slider,
+        useSlider ? theme::Icon::TextFieldHover : theme::Icon::SliderHover,
+        [&screen, &option] {
+            if (!gUseSlider.insert(&option).second) gUseSlider.erase(&option);
+            screen.requestInit();
         }
-        changed();
-    };
-    Rect sliderRect;
-    if (java) {
-        float const w         = avail - 18.f;
-        float const top       = cy - theme::kCtlH / 2;
-        bool const  useSlider = range > 0 && gUseSlider.contains(&option);
-        screen.add<IconButton>(
-            Rect{x + w + 2.f, top + 2.f, 16.f, 16.f},
-            useSlider ? theme::Icon::TextField : theme::Icon::Slider,
-            useSlider ? theme::Icon::TextFieldHover : theme::Icon::SliderHover,
-            [&screen, &option] {
-                if (!gUseSlider.insert(&option).second) gUseSlider.erase(&option);
-                screen.requestInit();
-            }
-        );
-        if (!useSlider) {
-            addTextEditor(screen, option, Rect{x, top + 1.f, w - 4.f, theme::kCtlH - 3.f});
-            return;
-        }
-        sliderRect = {x, top, w, theme::kCtlH};
-    } else {
-        float const fieldW = std::min(avail, theme::kNumberW);
-        auto&       field  = addTextEditor(screen, option, Rect{x, cy - theme::kCtlH / 2, fieldW, theme::kCtlH});
-        field.onWheel      = wheel;
-        bool const  bounded = range > 0 && range <= (isInt ? 100000.0 : 10000.0);
-        float const sw      = std::min(150.f, avail - fieldW - theme::kGap * 2);
-        if (!bounded || sw < 30.f) return;
-        sliderRect = {x + fieldW + theme::kGap * 2, cy - 5.5f, sw, 11.f};
+    );
+    if (!useSlider) {
+        addTextEditor(screen, option, Rect{x, top + 1.f, w - 4.f, theme::kCtlH - 3.f});
+        return;
     }
     auto get = [&option, isInt, lo, range]() -> float {
         double const v = isInt ? static_cast<config::IntegerConfig&>(option).getIntegerValue()
@@ -485,16 +397,8 @@ void addNumberEditor(Screen& screen, config::ConfigOption& option, float x, floa
             }
         }
     };
-    auto& slider = screen.add<Slider>(sliderRect, get, set);
-    if (java) {
-        slider.valueText = [&option] { return option.valueString(); };
-        return;
-    }
-    slider.onWheel = wheel;
-    char buf[64];
-    if (isInt) std::snprintf(buf, sizeof(buf), "%.0f - %.0f", lo, hi);
-    else std::snprintf(buf, sizeof(buf), "%g - %g", lo, hi);
-    slider.mHover = tr("minihud.gui.label.slider_hint") + "\n" + buf;
+    auto& slider = screen.add<Slider>(Rect{x, top, w, theme::kCtlH}, get, set);
+    slider.valueText = [&option] { return option.valueString(); };
 }
 
 } // namespace
@@ -523,28 +427,7 @@ static void addLanguageEditor(Screen& screen, config::StringConfig& cfg, Rect ct
         std::string const v = str::toLower(cfg.getValue());
         return v.empty() ? std::string("auto") : v;
     };
-    std::vector<float> widths;
-    float              total = 0.f;
-    for (auto const& c : choices) {
-        widths.push_back(layoutTextWidth(c.label) + 14.f);
-        total += widths.back() + theme::kGap;
-    }
-    if (!theme::isJava() && total <= ctl.w) { // Java: always the cycling button
-        float bx = ctl.x;
-        for (std::size_t i = 0; i < choices.size(); ++i) {
-            std::string const code = choices[i].code;
-            auto&             b    = screen.add<Button>(Rect{bx, ctl.y, widths[i], theme::kCtlH}, choices[i].label, [select, code](MouseButton mb) {
-                if (mb == MouseButton::Left) select(code);
-            });
-            b.labelSupplier = [&b, current, code, label = choices[i].label] {
-                b.selected = current() == str::toLower(code);
-                return label;
-            };
-            bx += widths[i] + theme::kGap;
-        }
-        return;
-    }
-    auto& btn = screen.add<Button>(Rect{ctl.x, ctl.y, theme::isJava() ? ctl.w : std::min(ctl.w, theme::kCtlMaxW), theme::kCtlH}, "", [select, current, choices](MouseButton mb) {
+    auto& btn = screen.add<Button>(Rect{ctl.x, ctl.y, ctl.w, theme::kCtlH}, "", [select, current, choices](MouseButton mb) {
         std::size_t i = 0;
         while (i < choices.size() && str::toLower(choices[i].code) != current()) ++i;
         std::size_t const n = choices.size();
@@ -556,7 +439,6 @@ static void addLanguageEditor(Screen& screen, config::StringConfig& cfg, Rect ct
             if (str::toLower(c.code) == current()) return c.label;
         return current();
     };
-    if (!theme::isJava()) btn.mHover = tr("minihud.gui.label.cycle_hint");
 }
 
 void addConfigEditor(Screen& screen, config::ConfigOption& option, float x, float y, float h, float avail) {
@@ -596,40 +478,12 @@ void addConfigEditor(Screen& screen, config::ConfigOption& option, float x, floa
     }
     case Kind::Option: {
         auto& cfg = static_cast<config::OptionConfig&>(option);
-        // a row of choices when they fit (the chosen one green), else a
-        // button that cycles (right click: backwards)
-        auto const&        values = cfg.values();
-        std::vector<float> widths;
-        float              total = 0.f;
-        for (auto const& v : values) {
-            std::string const label = !v.translationKey.empty() && Lang::get().has(v.translationKey) ? tr(v.translationKey) : v.name;
-            widths.push_back(layoutTextWidth(label) + 14.f);
-            total += widths.back() + theme::kGap;
-        }
-        if (!theme::isJava() && values.size() <= 6 && total <= avail) {
-            float bx = x;
-            for (std::size_t i = 0; i < values.size(); ++i) {
-                auto const&       v     = values[i];
-                std::string const label = !v.translationKey.empty() && Lang::get().has(v.translationKey) ? tr(v.translationKey) : v.name;
-                auto&             b     = screen.add<Button>(Rect{bx, ctl.y, widths[i], theme::kCtlH}, label, [&cfg, i](MouseButton mb) {
-                    if (mb != MouseButton::Left) return;
-                    cfg.setIndex(static_cast<int>(i));
-                    changed();
-                });
-                b.labelSupplier = [&cfg, &b, i, label] {
-                    b.selected = cfg.getIndex() == static_cast<int>(i);
-                    return label;
-                };
-                bx += widths[i] + theme::kGap;
-            }
-        } else {
-            auto& btn = screen.add<Button>(Rect{x, ctl.y, theme::isJava() ? avail : std::min(avail, theme::kCtlMaxW), theme::kCtlH}, "", [&cfg](MouseButton b) {
-                cfg.cycle(b != MouseButton::Right);
-                changed();
-            });
-            btn.labelSupplier = [&cfg] { return cfg.displayValue(); };
-            if (!theme::isJava()) btn.mHover = tr("minihud.gui.label.cycle_hint");
-        }
+        // cycles (right click: backwards)
+        auto& btn = screen.add<Button>(Rect{x, ctl.y, avail, theme::kCtlH}, "", [&cfg](MouseButton b) {
+            cfg.cycle(b != MouseButton::Right);
+            changed();
+        });
+        btn.labelSupplier = [&cfg] { return cfg.displayValue(); };
         break;
     }
     case Kind::Integer:
@@ -656,7 +510,7 @@ void addToggleHotkeyEditor(Screen& screen, config::BooleanConfig& toggle, config
                               hotkey.getKeyBind(), changed, toggle.getDisplayName());
 }
 
-void addJavaConfigRow(Screen& screen, config::ConfigOption& option, config::HotkeyConfig* hotkey, float x, float y, float configWidth) {
+void addConfigRow(Screen& screen, config::ConfigOption& option, config::HotkeyConfig* hotkey, float x, float y, float configWidth) {
     using config::Kind;
     float const h = theme::kCtlH;
     Rect const  reset{x + configWidth + 2.f, y, resetButtonWidth(), h};
@@ -710,10 +564,8 @@ namespace {
 // (malilib's button reads "RESET")
 std::string resetLabel() {
     std::string s = tr("malilib.button.misc.reset");
-    if (theme::isJava()) {
-        for (char& c : s) {
-            if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
-        }
+    for (char& c : s) {
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
     }
     return s;
 }
@@ -727,7 +579,6 @@ void addResetButton(Screen& screen, Rect r, std::function<bool()> modified, std:
         reset();
         changed();
     });
-    if (!theme::isJava()) b.mHover = tr("minihud.gui.label.reset_hint");
     b.labelSupplier = [&b, modified] {
         b.enabled = modified();
         return resetLabel();

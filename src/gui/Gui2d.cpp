@@ -16,6 +16,7 @@
 #include "mc/client/gui/CaretMeasureData.h"
 #include "mc/client/gui/Font.h"
 #include "mc/client/gui/FontHandle.h"
+#include "mc/client/gui/FontRepository.h"
 #include "mc/client/gui/GuiData.h"
 #include "mc/client/gui/ScreenSizeData.h"
 #include "mc/client/gui/TextAlignment.h"
@@ -25,7 +26,6 @@
 #include "mc/deps/core/math/Vec2.h"
 #include "mc/deps/input/RectangleArea.h"
 
-#include "gui/UiFont.h"
 #include "util/StringUtils.h"
 
 namespace minihud::gui {
@@ -39,6 +39,52 @@ namespace {
         static_cast<float>(argb & 0xFF) / 255.f,
         static_cast<float>((argb >> 24) & 0xFF) / 255.f
     );
+}
+
+// Java draws every character with the font that has it: Latin letters keep the
+// game's own font next to Japanese or Chinese ones. Bedrock takes one font for
+// the whole text, so mixed texts are drawn in parts. Formatting codes carry over.
+template <class F>
+void eachRun(std::string const& s, F&& part) {
+    std::string codes, run;
+    int         kind = 0; // 1: the game's own font, 2: the font of wide characters
+    for (std::size_t i = 0; i < s.size();) {
+        auto const c = static_cast<unsigned char>(s[i]);
+        if (c == 0xC2 && i + 2 < s.size() && static_cast<unsigned char>(s[i + 1]) == 0xA7) {
+            std::string const code = s.substr(i, 3);
+            run += code;
+            codes = code[2] == 'r' ? std::string{} : codes + code;
+            i += 3;
+            continue;
+        }
+        std::size_t const n    = c < 0x80 ? 1 : (c >> 5) == 6 ? 2 : (c >> 4) == 14 ? 3 : (c >> 3) == 30 ? 4 : 1;
+        int const         want = c == ' ' ? kind : n >= 3 ? 2 : 1;
+        if (kind != 0 && want != kind) {
+            part(run, kind == 1);
+            run = codes;
+        }
+        if (want != 0) kind = want;
+        run.append(s, i, n);
+        i += n;
+    }
+    if (!run.empty()) part(run, kind != 2);
+}
+
+// The smooth font of the game's own menus; the pixel font until it is loaded.
+Font* menuFont(::FontHandle& handle) {
+    if (auto* fonts = handle.mFontRepository.get().get()) {
+        auto const  id  = fonts->mSmoothFontLatinFontId;
+        auto const& all = fonts->mLoadedFonts.get();
+        if (id < all.size()) return all[id].get().get();
+    }
+    return handle.mDefaultFont.get();
+}
+
+// The game draws the Latin letters of its smooth font smaller than the wide ones, low in the line and with a shadow a whole
+// GUI pixel away: brought in line with each other here.
+constexpr float kLatin = 1.12f, kLatinUp = 1.4f, kShadow = 0.5f;
+bool hasWide(std::string const& s) {
+    return std::any_of(s.begin(), s.end(), [](char ch) { return static_cast<unsigned char>(ch) >= 0xE0; });
 }
 
 } // namespace
@@ -69,52 +115,13 @@ Gui2d::~Gui2d() { flush(); }
 Font& Gui2d::font() {
     if (!mFont) {
         ::FontHandle handle = mClient.getFontHandle();
-        mFont               = handle.mDefaultFont.get();
+        mFont               = menuFont(handle);
+        mSmooth             = mFont != handle.mDefaultFont.get();
     }
     return *mFont;
 }
 
-void Gui2d::setUiFont(bool on, float lineHeight) {
-    flush();
-    mUiFont     = on && ui_font::available();
-    mLineHeight = lineHeight;
-    if (mUiFont) ui_font::setPixelSize(static_cast<int>(std::lround(lineHeight * mScale * mPixelsPerUnit)));
-}
-
-namespace {
-// Minecraft's formatting colors (§0 .. §f).
-std::uint32_t formatColor(char c, std::uint32_t fallback) {
-    static constexpr std::uint32_t kColors[16] = {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
-                                                  0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
-    if (c >= '0' && c <= '9') return (fallback & 0xFF000000) | kColors[c - '0'];
-    if (c >= 'a' && c <= 'f') return (fallback & 0xFF000000) | kColors[c - 'a' + 10];
-    if (c == 'r') return fallback;
-    return 0; // a style code: keep the color
-}
-} // namespace
-
-void Gui2d::flushUiText() {
-    if (mUiRuns.empty()) return;
-    std::vector<ui_font::Run> runs;
-    runs.reserve(mUiRuns.size());
-    for (auto& r : mUiRuns) runs.push_back({std::move(r.text), r.x, r.y, r.color});
-    mUiRuns.clear();
-    if (ui_font::draw(mCtx, runs, 1.f / mPixelsPerUnit)) return;
-    // the atlas is not drawable yet: the game font for this frame
-    float const k = 1.f / mPixelsPerUnit;
-    for (auto const& r : runs) {
-        float const        s = mLineHeight * mScale / 9.f;
-        ::RectangleArea    area{r.x * k, mBaseWidth * 4.f, r.y * k, r.y * k + 10.f * s};
-        ::TextMeasureData  tmd{s, 0.0f, false, false, false, ::ui::TextAlignment::Left};
-        ::CaretMeasureData cmd{0, false};
-        mCtx.drawText(font(), area, std::string(r.text), toColor(r.color | 0xFF000000), static_cast<float>((r.color >> 24) & 0xFF) / 255.f,
-                      ::ui::TextAlignment::Left, tmd, cmd);
-        mTextPending = true;
-    }
-}
-
 void Gui2d::flush() {
-    flushUiText();
     if (!mTextPending) return;
     mTextPending = false;
     mCtx.flushText(0.0f, std::nullopt);
@@ -153,37 +160,23 @@ void Gui2d::outline(float x1, float y1, float x2, float y2, std::uint32_t argb) 
 
 void Gui2d::text(std::string const& s, float x, float y, std::uint32_t argb, bool shadow, float scale) {
     if (s.empty()) return;
-    if (mUiFont) {
-        // split at the formatting codes; positions in whole screen pixels
-        float const   unit  = mScale * mPixelsPerUnit;
-        float         px    = std::round(x * unit);
-        float const   py    = std::round(y * unit);
-        std::uint32_t color = argb;
-        std::string   part;
-        auto          emit  = [&] {
-            if (part.empty()) return;
-            mUiRuns.push_back({part, px, py, color});
-            px += ui_font::width(part);
-            part.clear();
-        };
-        for (std::size_t i = 0; i < s.size(); ++i) {
-            if (s.compare(i, 2, "\xC2\xA7") == 0 && i + 2 < s.size()) { // §x
-                emit();
-                if (std::uint32_t c = formatColor(static_cast<char>(std::tolower(static_cast<unsigned char>(s[i + 2]))), argb)) color = c;
-                i += 2;
-                continue;
-            }
-            part += s[i];
-        }
-        emit();
-        return;
-    }
-    float const        k = mScale;
-    ::RectangleArea    r{snap(x), mBaseWidth * 4.f + x * k, snap(y), snap(y) + 10.f * scale * k};
-    ::TextMeasureData  tmd{scale * k, 0.0f, shadow, false, false, ::ui::TextAlignment::Left};
+    (void)font(); // finds out which one it is
+    float const        k     = mScale;
     ::CaretMeasureData cmd{0, false};
     float const        alpha = static_cast<float>((argb >> 24) & 0xFF) / 255.f;
-    mCtx.drawText(font(), r, std::string(s), toColor(argb | 0xFF000000), alpha <= 0.f ? 1.f : alpha, ::ui::TextAlignment::Left, tmd, cmd);
+    float const        up    = mSmooth && !hasWide(s) ? kLatinUp * scale : 0.f;
+    auto const         draw  = [&](std::string const& all, float left, float top, std::uint32_t color, bool gameShadow) {
+        eachRun(all, [&](std::string const& run, bool latin) {
+            float const       size = mSmooth && latin ? scale * kLatin : scale;
+            float const       high = top - (size - scale) * 7.f; // one base line
+            ::TextMeasureData tmd{size * k, 0.0f, gameShadow, false, false, ::ui::TextAlignment::Left};
+            ::RectangleArea   r{snap(left), mBaseWidth * 4.f + left * k, snap(high), snap(high) + 10.f * size * k};
+            mCtx.drawText(font(), r, std::string(run), toColor(color | 0xFF000000), alpha <= 0.f ? 1.f : alpha, ::ui::TextAlignment::Left, tmd, cmd);
+            left += runWidth(run) * size;
+        });
+    };
+    if (shadow && mSmooth) draw(str::stripFormatting(s), x + kShadow * scale, y - up + kShadow * scale, (argb & 0xFF000000) | ((argb >> 2) & 0x3F3F3F), false);
+    draw(s, x, y - up, argb, shadow && !mSmooth);
     mTextPending = true;
 }
 
@@ -192,15 +185,21 @@ std::unordered_map<std::string, float> gWidths;
 } // namespace
 
 float Gui2d::textWidth(std::string const& s, float scale) {
+    float w = 0.f;
+    (void)font();
+    eachRun(s, [&](std::string const& run, bool latin) { w += runWidth(run) * (mSmooth && latin ? kLatin : 1.f); });
+    return w * scale;
+}
+
+float Gui2d::runWidth(std::string const& s) {
     if (s.empty()) return 0.f;
-    if (mUiFont) return ui_font::width(str::stripFormatting(s)) / (mScale * mPixelsPerUnit) * scale;
     // Formatting codes take no space.
     std::string const plain = str::stripFormatting(s);
     auto              it    = gWidths.find(plain);
     if (it == gWidths.end()) {
         it = gWidths.emplace(plain, static_cast<float>(mCtx.getLineLength(font(), plain, 1.0f, false))).first;
     }
-    return it->second * scale;
+    return it->second;
 }
 
 namespace {

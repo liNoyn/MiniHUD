@@ -97,7 +97,7 @@ Button::Button(Rect r, std::string l, Action a) : label(std::move(l)), action(st
 void Button::render(Gui2d& g, float mx, float my) {
     if (!visible) return;
     if (labelSupplier) label = labelSupplier();
-    theme::ButtonStyle const st = !enabled ? theme::ButtonStyle::Off : selected ? theme::ButtonStyle::Green : style;
+    theme::ButtonStyle const st = !enabled ? theme::ButtonStyle::Off : selected ? theme::ButtonStyle::Chosen : style;
     theme::button(g, rect, label, st, rect.contains(mx, my), enabled ? textColor : 0);
 }
 
@@ -109,26 +109,14 @@ bool Button::mouseClicked(float x, float y, MouseButton b) {
 
 // ---- Switch
 
-float Switch::layoutWidth() {
-    if (theme::isJava()) return 60.f;
-    return theme::kSwitchW + 5.f + std::max(layoutTextWidth(tr("minihud.gui.label.on")), layoutTextWidth(tr("minihud.gui.label.off"))) + 2.f;
-}
-
 void Switch::render(Gui2d& g, float mx, float my) {
     if (!visible) return;
     bool const  on  = mGet && mGet();
     bool const  hot = enabled && rect.contains(mx, my);
     float const cy  = rect.y + rect.h / 2.f;
-    if (theme::isJava()) { // malilib's ConfigButtonBoolean
-        theme::button(g, {rect.x, cy - theme::kCtlH / 2.f, rect.w, theme::kCtlH}, on ? "true" : "false",
-                      enabled ? theme::ButtonStyle::Gray : theme::ButtonStyle::Off, hot, on ? 0xFF00AA00 : 0xFFAA0000);
-        return;
-    }
-    theme::drawSwitch(g, rect.x, cy - theme::kSwitchH / 2.f, on, hot, enabled);
-    if (showState) {
-        std::string const t = tr(on ? "minihud.gui.label.on" : "minihud.gui.label.off");
-        g.text(t, rect.x + theme::kSwitchW + 5.f, theme::textY(g, rect.y, rect.h), on ? theme::kText : theme::kTextDim, false);
-    }
+    // malilib's ConfigButtonBoolean
+    theme::button(g, {rect.x, cy - theme::kCtlH / 2.f, rect.w, theme::kCtlH}, on ? "true" : "false",
+                  enabled ? theme::ButtonStyle::Normal : theme::ButtonStyle::Off, hot, on ? 0xFF00AA00 : 0xFFAA0000);
 }
 
 bool Switch::mouseClicked(float x, float y, MouseButton b) {
@@ -141,7 +129,7 @@ bool Switch::mouseClicked(float x, float y, MouseButton b) {
 
 void Label::render(Gui2d& g, float, float) {
     if (!visible) return;
-    g.text(theme::fitEnd(g, text, rect.w), rect.x, theme::textY(g, rect.y, rect.h), color, false);
+    g.text(theme::fitEnd(g, text, rect.w), rect.x, theme::textY(g, rect.y, rect.h), color, true);
 }
 
 // ---- TextField
@@ -195,24 +183,19 @@ void TextField::insert(std::string const& s) {
     mCaret += add.size();
 }
 
-void TextField::render(Gui2d& g, float mx, float my) {
+void TextField::render(Gui2d& g, float, float) {
     if (!visible) return;
     mStops.clear();
     if (!mFocused && reload && !invalid) {
         value  = reload();
         mCaret = std::min(mCaret, value.size());
     }
-    theme::field(g, rect, mFocused, enabled && rect.contains(mx, my), invalid);
+    theme::field(g, rect, mFocused, invalid);
     float const inner = rect.w - 8.f;
     float const tx    = rect.x + 4.f;
     float const ty    = theme::textY(g, rect.y, rect.h);
     if (value.empty() && !mFocused) {
-        float hx = tx;
-        if (searchIcon) {
-            theme::searchIcon(g, tx, rect.y + (rect.h - 7.f) / 2.f, theme::kFaint);
-            hx += 12.f;
-        }
-        if (!hint.empty()) g.text(theme::fitEnd(g, hint, inner - (hx - tx)), hx, ty, theme::kFaint, false);
+        if (!hint.empty()) g.text(theme::fitEnd(g, hint, inner), tx, ty, theme::kFaint, false);
         return;
     }
     // keep the caret in view
@@ -221,8 +204,7 @@ void TextField::render(Gui2d& g, float mx, float my) {
     std::string shown = value.substr(mViewStart);
     while (!shown.empty() && g.textWidth(shown) > inner) shown.erase(prevChar(shown, shown.size()));
     if (mFocused && mSelectAll && !shown.empty()) theme::fill(g, {tx, ty - 1.f, g.textWidth(shown), g.lineHeight() + 2.f}, theme::kSelection);
-    bool const java = theme::isJava();
-    g.text(shown, tx, ty, !enabled ? theme::kOffText : java ? 0xFFE0E0E0 : theme::kText, java);
+    g.text(shown, tx, ty, !enabled ? theme::kOffText : 0xFFE0E0E0, true);
     for (std::size_t i = 0;; i = nextChar(shown, i)) {
         mStops.emplace_back(mViewStart + i, i == 0 ? 0.f : g.textWidth(shown.substr(0, i)));
         if (i >= shown.size()) break;
@@ -388,7 +370,7 @@ void DropDown::renderOverlay(Gui2d& g, float mx, float my) {
     float const total = static_cast<float>(std::max<std::size_t>(1, mEntries.size()));
     float const bar   = std::floor((track.h - 2.f) * std::min(1.f, static_cast<float>(n) / total));
     int const   maxS  = std::max(1, static_cast<int>(mEntries.size()) - n);
-    theme::scrollBar(g, track, track.y + 1.f + (track.h - 2.f - bar) * static_cast<float>(mScroll) / static_cast<float>(maxS), bar, false);
+    theme::scrollBar(g, track, track.y + 1.f + (track.h - 2.f - bar) * static_cast<float>(mScroll) / static_cast<float>(maxS), bar);
 }
 
 bool DropDown::mouseClicked(float x, float y, MouseButton) {
@@ -422,10 +404,10 @@ bool DropDown::keyPressed(int vk) {
 
 // ---- Slider
 
-void Slider::render(Gui2d& g, float mx, float my) {
+void Slider::render(Gui2d& g, float mx, float) {
     if (!visible) return;
     if (mDragging && mSet) mSet(std::clamp((mx - rect.x - theme::kKnobW / 2.f) / std::max(1.f, rect.w - theme::kKnobW), 0.f, 1.f));
-    theme::slider(g, rect, mGet ? mGet() : 0.f, mDragging || (enabled && rect.contains(mx, my)));
+    theme::slider(g, rect, mGet ? mGet() : 0.f);
     if (valueText) {
         std::string const t = valueText();
         g.text(t, std::floor(rect.x + rect.w / 2.f - g.textWidth(t) / 2.f), theme::textY(g, rect.y, rect.h), 0xFFFFFFA0, false);
@@ -460,22 +442,8 @@ Widget* Screen::modalWidget() const {
     return nullptr;
 }
 
-void Screen::layoutWindow() {
-    mWindow      = theme::windowRect(width, height);
-    if (theme::isJava()) {
-        mCloseButton = {};
-        return;
-    }
-    Rect const b = theme::inset(mWindow, 1.f);
-    mCloseButton = {b.x + b.w - theme::kPad - theme::kCtlH, b.y + (theme::kHeaderH - 1.f - theme::kCtlH) / 2, theme::kCtlH, theme::kCtlH};
-}
-
-void Screen::renderWindow(Gui2d& g, float mx, float my, std::string const& version) {
-    theme::drawWindow(g, mWindow, title, version, !modalWidget() && mCloseButton.contains(mx, my));
-}
-
 void Screen::render(Gui2d& g, float mx, float my) {
-    if (mWindow.w > 0) renderWindow(g, mx, my);
+    theme::drawTitle(g, title, {});
     renderWidgets(g, mx, my);
 }
 
@@ -493,18 +461,13 @@ void Screen::renderWidgets(Gui2d& g, float mx, float my, std::string const& extr
             break;
         }
     }
-    if (!onWidget && mCloseButton.contains(mx, my)) tip = tr("minihud.gui.label.close_hint");
-    else if (!onWidget) tip = extraTip;
-    if (!tip.empty()) theme::tooltip(g, width, height, mx, my, tip);
+    if (!onWidget) tip = extraTip;
+    if (!tip.empty()) theme::tooltip(g, width, mx, my, tip);
 }
 
 bool Screen::mouseClicked(float x, float y, MouseButton b) {
     mHeld = true;
     if (Widget* m = modalWidget()) return m->mouseClicked(x, y, b);
-    if (b == MouseButton::Left && mCloseButton.contains(x, y)) {
-        GuiManager::get().back();
-        return true;
-    }
     bool handled = false;
     // Copy: an action may rebuild the widget list.
     std::vector<Widget*> list;

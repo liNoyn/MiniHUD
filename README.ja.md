@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
 
-**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.4.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa (maruohon) 氏の Java 版 MOD **[MiniHUD](https://github.com/maruohon/minihud)** を、
 Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向けに移植したものです。
@@ -49,11 +49,14 @@ Minecraft 統合版 (Bedrock Edition 26.60) の LeviLamina クライアント向
 - **図形 (Shapes)**: 円/円柱、ブロック球、デスポーン球 (128)、デスポーン可能球 (32)、
   スポーン可能球 (24) など。描画タイプ、ブロックスナップ、レイヤー範囲に対応し、ワールドごとに保存されます。
 - **設定画面**: MiniHUD と同じタブ構成に、検索 (`modified` で変更した項目)、リセット、
-  ツールチップ、スライダー、キー割り当てダイアログ。Item Scroller と同じレイアウトと
-  Ore UI 風の見た目で、文字は Noto Sans JP で描画します。「設定画面のスタイル」で、
-  malilib の画面に似た Java 風の見た目にも切り替えられます。
+  ツールチップ、スライダー、キー割り当てダイアログ。malilib の画面と同じ配置と
+  見た目です。
 - **言語**: 英語、日本語、中国語 (簡体字/繁体字)、韓国語。既定ではゲームの言語に合わせ、
   設定画面の「言語」で切り替えられます。
+- **他の MOD との連携 (移植版の追加機能)**: [Harness](https://github.com/liNoyn/Harness) を入れると、
+  他の MOD の HUD の行を情報行の下に表示し (「他の MOD の行を表示」でオフにできます)、
+  MiniHUD のホットキーと設定を他の MOD から見たり変えたりできます。Harness がなくても MiniHUD は動きます。
+  [ModMenu](https://github.com/liNoyn/ModMenu) と [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) の設定ボタンを押すと、MiniHUD 自身の設定画面が開きます。タイトル画面からも開けます。
 - **`/minihud` コマンド** (クライアント側): 画面を開く、設定の確認と変更。
   チートが無効のワールドでもそのまま使えます（チャットでの `.minihud ...` 入力もフォールバックとして利用可能です）。
 
@@ -135,8 +138,7 @@ xmake -P .
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: MOD ローダーとビルドツール。
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): ワールド描画の方法とスライムチャンクの判定。
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD の描画、GUI 画面のオーバーレイ、サーバーのサンプリングとピングの方法。
-- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): アイテムアイコンの描画、設定画面のレイアウトとウィジェット、UI フォントの描画。
-- `assets/fonts/` の同梱フォント: Noto Sans JP (Google)、**SIL Open Font License 1.1**。
+- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): アイテムアイコンの描画、設定画面の一部。
 - [CoralFans](https://github.com/CoralFans-Dev/CoralFans)、[trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll)、[BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface)、[BedrockTools](https://github.com/QYCottage/BedrockTools)、[Tessera](https://github.com/AFAlimru/Tessera)、[ModMenuBE](https://github.com/AFAlimru/ModMenuBE)、[Praxis](https://github.com/LHolo/praxis): 統合版の挙動と UI の参考。
 
 各プロジェクトから何を使ったかは [NOTICE.md](NOTICE.md) を参照してください。
@@ -145,7 +147,6 @@ xmake -P .
 
 **LGPL-3.0-only**（[LICENSE](LICENSE)、[COPYING](COPYING)）。元の MiniHUD / malilib と同じライセンスです。
 BetterF3-Bedrock (MIT) から取り込んだコードは、該当ファイルのヘッダーに MIT の表示を残しています。
-同梱フォントの Noto Sans JP は SIL Open Font License 1.1 です (`assets/fonts/`)。
 帰属表示の一覧は [NOTICE.md](NOTICE.md) を参照してください。
 
 Minecraft は Mojang Studios の商標です。本プロジェクトは Mojang / Microsoft とは関係ありません。

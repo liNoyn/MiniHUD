@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: LGPL-3.0-only
-// (The runtime texture upload follows gui/UiFont.cpp.)
 #include "gui/Sprites.h"
 
 #include <chrono>

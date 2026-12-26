@@ -5,5 +5,18 @@
     "type": "native",
     "platform": "${modPlatform}",
     "description": "MiniHUD for Bedrock: info lines HUD and world overlays (an unofficial port of masa's MiniHUD)",
-    "author": "Noyn"
+    "author": "Noyn",
+    "modmenu": {
+        "description": {
+            "en_US": "Configurable \"mini-F3\" info lines, and various overlay renderers",
+            "ja_JP": "自由に設定できる「ミニF3」の情報表示と、さまざまなオーバーレイ表示",
+            "zh_CN": "可自定义的“迷你 F3”信息行，以及多种覆盖层渲染"
+        },
+        "license": "LGPL-3.0",
+        "links": {
+            "source": "https://github.com/liNoyn/MiniHUD",
+            "issues": "https://github.com/liNoyn/MiniHUD/issues"
+        }
+    },
+    "optionalDependencies": [{ "name": "Harness" }]
 }

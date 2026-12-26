@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-only
-// The layout follows Item Scroller's config screen (src/Overlay.cpp
-// drawWindow / drawList / optionRow; LGPL-3.0, the same author).
+// Parts follow the config screen of Item Scroller (src/Overlay.cpp; LGPL-3.0,
+// the same author).
 #include "gui/ConfigScreen.h"
 
 #include <algorithm>
@@ -18,6 +18,7 @@
 #include "gui/Theme.h"
 #include "input/InputHandler.h"
 #include "input/KeyCodes.h"
+#include "mod/HarnessLink.h"
 #include "util/Lang.h"
 #include "util/StringUtils.h"
 
@@ -29,8 +30,6 @@ namespace {
 // opens on the Info Lines tab by default.
 std::size_t gTab    = 3;
 int         gScroll = 0;
-
-float rowStep() { return theme::kRowH + theme::kRowGap; }
 
 bool matches(config::ConfigOption const& o, std::string const& needle) {
     return str::toLower(str::stripFormatting(o.getDisplayName())).find(needle) != std::string::npos
@@ -45,7 +44,7 @@ KeyBind const* keyBindOf(ConfigRow const& r) {
 }
 
 // GuiConfigs.getConfigWidth() of MiniHUD (malilib's 204 by default)
-float javaConfigWidth(std::string const& tabKey) {
+float configWidth(std::string const& tabKey) {
     if (tabKey.ends_with(".generic")) return 200.f;
     if (tabKey.ends_with(".colors")) return 100.f;
     if (tabKey.ends_with(".generic_hotkeys")) return 204.f;
@@ -93,9 +92,9 @@ void openConfigScreen() { GuiManager::get().open(std::make_unique<ConfigScreen>(
 void ConfigScreen::setTab(std::size_t tab) {
     auto const& tabs = configTabs();
     if (tab >= tabs.size()) return;
+    if (tabs[tab].shapes && input::isOnTitle()) return;
     if (tabs[tab].shapes) {
-        if (theme::isJava()) GuiManager::get().replace(std::make_unique<ShapeManagerScreen>());
-        else openShapeManager();
+        GuiManager::get().replace(std::make_unique<ShapeManagerScreen>());
         return;
     }
     gTab    = tab;
@@ -105,7 +104,7 @@ void ConfigScreen::setTab(std::size_t tab) {
     requestInit();
 }
 
-float addJavaTabs(Screen& screen, std::size_t selected) {
+float addTabs(Screen& screen, std::size_t selected) {
     auto const& tabs = configTabs();
     float       x = 10.f, y = 26.f;
     for (std::size_t i = 0; i < tabs.size(); ++i) {
@@ -125,7 +124,7 @@ float addJavaTabs(Screen& screen, std::size_t selected) {
             GuiManager::get().replace(std::make_unique<ConfigScreen>());
         });
         b.selected = i == selected;
-        b.enabled  = i != selected;
+        b.enabled  = i != selected && !(tabs[i].shapes && input::isOnTitle()); // shapes belong to a world
         x += w + 2.f;
     }
     return y;
@@ -146,102 +145,6 @@ void ConfigScreen::scrollTo(int row) {
     requestInit();
 }
 
-void ConfigScreen::init() {
-    using namespace theme;
-    mLangCode = Lang::get().code();
-    auto const& tabs = configTabs();
-    if (gTab >= tabs.size() || tabs[gTab].shapes) gTab = 0;
-
-    layoutWindow();
-    mSearchField = nullptr;
-    title        = isJava() ? "MiniHUD Configs -" : "MiniHUD";
-    if (isJava()) {
-        initJava();
-        return;
-    }
-    Rect const body = inset(mWindow, 1.f);
-
-    // tabs (they wrap onto more lines when the window is narrow)
-    float       x = body.x + kPad, y = body.y + kHeaderH + kPad;
-    float const right = body.x + body.w - kPad;
-    for (std::size_t i = 0; i < tabs.size(); ++i) {
-        std::string label = tr(tabs[i].titleKey);
-        float const bw    = layoutTextWidth(label) + 14.f;
-        if (x + bw > right && x > body.x + kPad) {
-            x = body.x + kPad;
-            y += kTabH + kGap;
-        }
-        auto& b    = add<Button>(Rect{x, y, bw, kTabH}, std::move(label), [this, i](MouseButton mb) {
-            if (mb == MouseButton::Left) setTab(i);
-        });
-        b.selected = i == gTab;
-        x += bw + kGap;
-    }
-    y += kTabH + kPad;
-
-    // search: the list follows it as it is typed
-    addSearchField({body.x + kPad, y, body.w - 2 * kPad, kCtlH + 1.f});
-    mSearchField->hint       = tr("malilib.gui.label.search_hint");
-    mSearchField->searchIcon = true;
-    y += kCtlH + 1.f + kPad;
-
-    mSeparatorY = y - kPad / 2 - 0.5f;
-    mList       = {body.x + kPad, y + kPad / 2, body.w - 2 * kPad, body.y + body.h - kPad - (y + kPad / 2)};
-
-    auto const rows = filtered(tabs[gTab], mSearch);
-    mRowCount       = static_cast<int>(rows.size());
-    // whole rows; the last one may go without its gap
-    mVisibleRows = std::max(1, static_cast<int>((mList.h + kRowGap) / rowStep()));
-    gScroll      = std::clamp(gScroll, 0, std::max(0, mRowCount - mVisibleRows));
-    bool const bar = mRowCount > mVisibleRows;
-    mRowW          = mList.w - (bar ? kScrollbar + kGap : 0.f);
-    mTrack         = bar ? Rect{mList.x + mList.w - kScrollbar, mList.y, kScrollbar, mList.h} : Rect{};
-
-    // the value column starts after the longest name, as in malilib
-    float labelW = 0.f;
-    for (auto const& r : rows) labelW = std::max(labelW, layoutTextWidth(r.option->getDisplayName()));
-    float const ctlX  = mList.x + std::clamp(labelW + 2 * kPad + 6.f, 80.f, mRowW * 0.48f);
-    float const resetW = resetButtonWidth();
-
-    for (int i = 0; i < mVisibleRows && gScroll + i < mRowCount; ++i) {
-        ConfigRow const&      r   = rows[static_cast<std::size_t>(gScroll + i)];
-        config::ConfigOption& opt = *r.option;
-        Rect const            row{mList.x, mList.y + static_cast<float>(i) * rowStep(), mRowW, kRowH};
-        float const           bandH = row.h - 1.f; // above the row's lip
-        auto& label  = add<Label>(Rect{row.x + kPad, row.y, ctlX - row.x - 2 * kPad, bandH}, opt.getDisplayName(), kText);
-        label.mHover = rowTip(r);
-
-        Rect const  rb{row.x + row.w - kPad - resetW, row.y + (bandH - kCtlH) / 2, resetW, kCtlH};
-        float const avail = std::max(30.f, rb.x - kGap * 2 - ctlX);
-        if (r.hotkey) {
-            auto& toggle = static_cast<config::BooleanConfig&>(opt);
-            auto& hotkey = *r.hotkey;
-            addToggleHotkeyEditor(*this, toggle, hotkey, ctlX, row.y, bandH, avail);
-            addResetButton(*this, rb, [&toggle, &hotkey] { return toggle.isModified() || hotkey.isModified(); }, [&toggle, &hotkey] {
-                toggle.resetToDefault();
-                hotkey.resetToDefault();
-            });
-        } else {
-            addConfigEditor(*this, opt, ctlX, row.y, bandH, avail);
-            addResetButton(*this, rb, [&opt] { return opt.isModified(); }, [&opt] { opt.resetToDefault(); });
-        }
-    }
-}
-
-void ConfigScreen::addSearchField(Rect r) {
-    auto& search    = add<TextField>(r, mSearch);
-    search.onChange = [this, &search](std::string const& s) {
-        mSearch        = s;
-        mSearchCaret   = search.caret();
-        mSearchFocused = true;
-        gScroll        = 0;
-        requestInit();
-    };
-    search.onCommit = [](std::string const&) { return true; };
-    if (mSearchFocused) search.focusAt(mSearchCaret);
-    mSearchField = &search;
-}
-
 namespace {
 class SearchIcon : public Widget {
 public:
@@ -260,10 +163,25 @@ private:
 
 // The positions of malilib's GuiConfigsBase, WidgetListConfigOptions and
 // WidgetSearchBarConfigs and of MiniHUD's GuiConfigs.
-void ConfigScreen::initJava() {
+void ConfigScreen::init() {
     using namespace theme;
+    mLangCode = Lang::get().code();
+    auto const& tabs = configTabs();
+    if (gTab >= tabs.size() || tabs[gTab].shapes) gTab = 0;
+
+    mSearchField = nullptr;
+    title        = tr("minihud.gui.title.configs") + " -";
+
+    // malilib's list of the mods with such a screen
+    if (std::string const other = harness_link::itemScrollerKey(); !other.empty()) {
+        add<DropDown>(Rect{width - 155.f, 4.f, 130.f, 18.f}, std::vector<std::string>{"MiniHUD", "Item Scroller"}, [] { return 0; }, [](int i) {
+            if (i != 1) return;
+            GuiManager::get().closeAll();
+            harness_link::pressItemScroller();
+        });
+    }
     ConfigTab const& tab   = configTabs()[gTab];
-    float const      listX = 10.f, listY = addJavaTabs(*this, gTab) + 24.f;
+    float const      listX = 10.f, listY = addTabs(*this, gTab) + 24.f;
     float const      listW = width - 20.f, listH = height - listY - 30.f;
 
     // the search bar: closed, only its icon
@@ -299,7 +217,9 @@ void ConfigScreen::initJava() {
 
     float labelW = 0.f;
     for (auto const& r : rows) labelW = std::max(labelW, layoutTextWidth(r.option->getDisplayName()));
-    float const configW = javaConfigWidth(tab.titleKey);
+    // where the names need the room, the key button gives way first
+    float const room    = mList.w - labelW - resetButtonWidth() - 14.f;
+    float const configW = std::min(configWidth(tab.titleKey), std::max(150.f, std::floor(room)));
     labelW              = std::ceil(std::max(60.f, std::min(labelW, mList.w - configW - resetButtonWidth() - 14.f)));
     for (int i = 0; i < mVisibleRows && gScroll + i < mRowCount; ++i) {
         ConfigRow const&  r     = rows[static_cast<std::size_t>(gScroll + i)];
@@ -308,22 +228,27 @@ void ConfigScreen::initJava() {
         std::string const tip   = rowTip(r);
         auto const        nl    = tip.find('\n'); // malilib: the comment only
         label.mHover            = nl == std::string::npos ? std::string{} : tip.substr(nl + 1);
-        addJavaConfigRow(*this, *r.option, r.hotkey, mList.x + labelW + 10.f, y, configW);
+        addConfigRow(*this, *r.option, r.hotkey, mList.x + labelW + 10.f, y, configW);
     }
+}
+
+void ConfigScreen::addSearchField(Rect r) {
+    auto& search    = add<TextField>(r, mSearch);
+    search.onChange = [this, &search](std::string const& s) {
+        mSearch        = s;
+        mSearchCaret   = search.caret();
+        mSearchFocused = true;
+        gScroll        = 0;
+        requestInit();
+    };
+    search.onCommit = [](std::string const&) { return true; };
+    if (mSearchFocused) search.focusAt(mSearchCaret);
+    mSearchField = &search;
 }
 
 void ConfigScreen::render(Gui2d& g, float mx, float my) {
     using namespace theme;
-    renderWindow(g, mx, my, isJava() ? MINIHUD_VERSION : "v" MINIHUD_VERSION);
-    Rect const body = inset(mWindow, 1.f);
-    if (!isJava()) fill(g, {body.x, mSeparatorY, body.w, 1.f}, kEdge);
-
-    int const shown = std::min(mVisibleRows, mRowCount - gScroll);
-    for (int i = 0; i < shown && !isJava(); ++i) {
-        Rect const row{mList.x, mList.y + static_cast<float>(i) * rowStep(), mRowW, kRowH};
-        bool const hot = !modalWidget() && row.contains(mx, my);
-        drawRow(g, row, hot);
-    }
+    drawTitle(g, title, MINIHUD_VERSION);
     if (mRowCount == 0) g.text(tr("minihud.gui.label.no_matches"), mList.x + kPad, mList.y + kPad, kTextDim, false);
 
     // the scroll bar (whole rows)
@@ -336,7 +261,7 @@ void ConfigScreen::render(Gui2d& g, float mx, float my) {
         float const frac = std::clamp(static_cast<float>(mVisibleRows) / static_cast<float>(std::max(1, mRowCount)), 0.05f, 1.f);
         mThumbH          = std::max(12.f, (mTrack.h - 2 * kPx) * frac);
         mThumbY          = mTrack.y + kPx + (mTrack.h - 2 * kPx - mThumbH) * static_cast<float>(gScroll) / static_cast<float>(maxScroll);
-        scrollBar(g, mTrack, mThumbY, mThumbH, mDragging || (!modalWidget() && mTrack.contains(mx, my)));
+        scrollBar(g, mTrack, mThumbY, mThumbH);
     }
 
     renderWidgets(g, mx, my);
@@ -363,14 +288,14 @@ bool ConfigScreen::mouseReleased(float x, float y, MouseButton b) {
 
 bool ConfigScreen::mouseScrolled(float x, float y, float delta) {
     if (Screen::mouseScrolled(x, y, delta)) return true;
-    int const step = theme::isJava() ? 3 : 1;
+    int const step = 3;
     scrollTo(gScroll + (delta > 0 ? -step : step));
     return true;
 }
 
 bool ConfigScreen::keyPressed(int vk) {
     // malilib: Escape closes the search bar first
-    if (theme::isJava() && mSearchOpen && !modalWidget() && vk == keys::ESCAPE) {
+    if (mSearchOpen && !modalWidget() && vk == keys::ESCAPE) {
         setSearchOpen(false);
         return true;
     }
@@ -392,7 +317,7 @@ bool ConfigScreen::charTyped(std::string const& s) {
     if (Screen::charTyped(s)) return true;
     // typing anywhere searches (Item Scroller)
     if (s.empty() || s == " " || input::isCtrlDown()) return false;
-    if (theme::isJava() && !mSearchOpen) {
+    if (!mSearchOpen) {
         mSearch.clear();
         mSearchOpen = true;
     }

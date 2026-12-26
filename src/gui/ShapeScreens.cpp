@@ -25,8 +25,8 @@ namespace minihud::gui {
 
 namespace {
 
-float        rowH() { return theme::kRowH + theme::kRowGap; }
-float const& kH = theme::kCtlH; // control height (of the style in use)
+float rowH() { return theme::kRowH; }
+constexpr float kH = theme::kCtlH; // control height
 
 shape::ShapeType gNewShapeType = shape::ShapeType::CIRCLE;
 
@@ -60,10 +60,8 @@ std::optional<int> parseInt(std::string const& s) {
     }
 }
 
-// Dark on the light Ore UI buttons, bright on the gray Java ones.
 std::string onOff(bool v) {
-    if (theme::isJava()) return v ? "§aON" : "§cOFF";
-    return v ? "§2ON" : "§4OFF";
+    return v ? "§aON" : "§cOFF";
 }
 
 } // namespace
@@ -116,11 +114,11 @@ private:
 } // namespace
 
 // The positions of MiniHUD's GuiShapeManager and WidgetShapeEntry.
-void ShapeManagerScreen::initJava() {
+void ShapeManagerScreen::init() {
     auto const& tabs   = configTabs();
     std::size_t shapes = 0;
     while (shapes + 1 < tabs.size() && !tabs[shapes].shapes) ++shapes;
-    float const y = addJavaTabs(*this, shapes) + 22.f;
+    float const y = addTabs(*this, shapes) + 22.f;
 
     auto              textW     = [](std::string const& s) { return std::ceil(layoutTextWidth(s)) + theme::kButtonPad; };
     auto              onOffW    = [&textW](std::string const& key) { return std::max(textW(tr(key, {onOff(true)})), textW(tr(key, {onOff(false)}))); };
@@ -182,100 +180,13 @@ void ShapeManagerScreen::initJava() {
     });
 }
 
-void ShapeManagerScreen::init() {
-    layoutWindow();
-    if (theme::isJava()) {
-        initJava();
-        return;
-    }
-    Rect const  body = theme::windowBody(mWindow);
-    float const ox   = body.x + theme::kPad;
-    float       y    = body.y + theme::kPad;
-    // Global toggles: overlay rendering and the shape renderer
-    // Labels are placed by their text width (6 GUI units per glyph).
-    auto labelW = [](std::string const& s) { return layoutTextWidth(s) + 6.f; };
-    auto btnW   = [](std::string const& s) { return layoutTextWidth(s) + 14.f; };
-    std::string const ovText = tr("minihud.label.shapes.overlay_rendering");
-    std::string const srText = tr("minihud.label.shapes.shape_renderer");
-    float             x      = ox;
-    add<Label>(Rect{x, y, labelW(ovText), kH}, ovText);
-    x += labelW(ovText);
-    add<Switch>(Rect{x, y, Switch::layoutWidth(), kH}, [] { return config::Generic::OVERLAYS_RENDERING_TOGGLE.getBooleanValue(); }, [] {
-        config::Generic::OVERLAYS_RENDERING_TOGGLE.toggleBooleanValue();
-    });
-    x += Switch::layoutWidth() + 10.f;
-    add<Label>(Rect{x, y, labelW(srText), kH}, srText);
-    x += labelW(srText);
-    add<Switch>(Rect{x, y, Switch::layoutWidth(), kH}, [] { return minihud::isEnabled(Renderer::SHAPE_RENDERER); }, [] {
-        renderer(Renderer::SHAPE_RENDERER).getBooleanConfig().toggleBooleanValue();
-    });
-    y += kH + theme::kPad;
-
-    // Shape type selector + add button (the dropdown of the Java screen)
-    auto& typeBtn = add<Button>(Rect{ox, y, 140.f, kH}, "", [](MouseButton b) {
-        int const n   = static_cast<int>(shape::ShapeType::COUNT);
-        int const cur = static_cast<int>(gNewShapeType);
-        gNewShapeType = static_cast<shape::ShapeType>((cur + (b == MouseButton::Right ? n - 1 : 1)) % n);
-    });
-    typeBtn.labelSupplier = [] { return shape::shapeTypeDisplayName(gNewShapeType); };
-    std::string const addText = tr("minihud.button.shapes.add_shape");
-    add<Button>(Rect{ox + 140.f + theme::kGap, y, btnW(addText), kH}, addText, [this](MouseButton) {
-        if (!render::currentOverlayContext().player) return;
-        shape::ShapeManager::get().addShape(gNewShapeType);
-        requestInit();
-    });
-    y += kH + theme::kPad;
-
-    auto const& shapes = shape::ShapeManager::get().shapes();
-    mVisibleRows       = std::max(1, static_cast<int>((body.y + body.h - theme::kPad - y) / rowH()));
-    mRowCount          = static_cast<int>(shapes.size());
-    mScroll            = std::clamp(mScroll, 0, std::max(0, mRowCount - mVisibleRows));
-
-    std::string const confText = tr("minihud.gui.button.configure");
-    std::string const remText  = tr("minihud.gui.button.remove");
-    float const       nameW    = std::max(100.f, body.w - 2 * theme::kPad - theme::kSwitchW - 2.f - btnW(confText) - btnW(remText) - 3 * theme::kGap);
-    for (int row = 0; row < mVisibleRows && mScroll + row < mRowCount; ++row) {
-        shape::ShapeBase* s  = shapes[static_cast<std::size_t>(mScroll + row)].get();
-        float const       ry = y + row * rowH();
-        bool const        selected = shape::ShapeManager::get().getSelectedShape() == s;
-
-        auto& name = add<Button>(Rect{ox, ry, nameW, kH}, s->getDisplayName(), [this, s](MouseButton) {
-            auto& mgr = shape::ShapeManager::get();
-            mgr.setSelectedShape(mgr.getSelectedShape() == s ? nullptr : s);
-            dirty();
-            requestInit();
-        });
-        std::string hover;
-        for (auto const& l : s->getWidgetHoverLines()) hover += (hover.empty() ? "" : "\n") + l;
-        name.mHover   = hover;
-        name.selected = selected;
-
-        float bx = ox + nameW + theme::kGap;
-        auto& en     = add<Switch>(Rect{bx, ry, theme::kSwitchW + 2.f, kH}, [s] { return s->isShapeEnabled(); }, [s] {
-            s->toggleEnabled();
-            dirty();
-        });
-        en.showState = false;
-        bx += theme::kSwitchW + 2.f + theme::kGap;
-        add<Button>(Rect{bx, ry, btnW(confText), kH}, confText, [s](MouseButton) {
-            GuiManager::get().open(std::make_unique<ShapeEditorScreen>(*s));
-        });
-        bx += btnW(confText) + theme::kGap;
-        add<Button>(Rect{bx, ry, btnW(remText), kH}, remText, [this, s](MouseButton) {
-            shape::ShapeManager::get().removeShape(s);
-            requestInit();
-        });
-    }
-}
-
 void ShapeManagerScreen::render(Gui2d& g, float mx, float my) {
-    renderWindow(g, mx, my);
-    if (theme::isJava()) { // the list's scroll bar
-        Rect const  track{width - 19.f, mListY, 8.f, height - mListY - 10.f};
-        float const bar  = std::floor((track.h - 2.f) * std::min(1.f, static_cast<float>(mVisibleRows) / static_cast<float>(std::max(1, mRowCount))));
-        int const   maxS = std::max(1, mRowCount - mVisibleRows);
-        theme::scrollBar(g, track, mListY + 1.f + (track.h - 2.f - bar) * static_cast<float>(mScroll) / static_cast<float>(maxS), bar, false);
-    }
+    theme::drawTitle(g, title, {});
+    // the list's scroll bar
+    Rect const  track{width - 19.f, mListY, 8.f, height - mListY - 10.f};
+    float const bar  = std::floor((track.h - 2.f) * std::min(1.f, static_cast<float>(mVisibleRows) / static_cast<float>(std::max(1, mRowCount))));
+    int const   maxS = std::max(1, mRowCount - mVisibleRows);
+    theme::scrollBar(g, track, mListY + 1.f + (track.h - 2.f - bar) * static_cast<float>(mScroll) / static_cast<float>(maxS), bar);
     renderWidgets(g, mx, my);
 }
 
@@ -293,8 +204,7 @@ ShapeEditorScreen::ShapeEditorScreen(shape::ShapeBase& s) : mShape(s) { title = 
 
 void ShapeEditorScreen::init() {
     shape::ShapeBase& s = mShape;
-    layoutWindow();
-    Rect const  body = theme::windowBody(mWindow);
+    Rect const  body = theme::windowBody({0.f, 0.f, width, height});
     float const lx = body.x + theme::kPad, vx = lx + 120.f, vw = 160.f;
     float const top = body.y + theme::kPad;
     float       y   = top;
@@ -635,7 +545,7 @@ bool ShapeEditorScreen::mouseScrolled(float, float, float delta) {
 void ShapeEditorScreen::render(Gui2d& g, float mx, float my) {
     std::string const base = title;
     title += " - " + mShape.getDisplayName();
-    renderWindow(g, mx, my);
+    theme::drawTitle(g, title, {});
     title = base;
     renderWidgets(g, mx, my);
 }

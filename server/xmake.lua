@@ -10,7 +10,7 @@ set_license("LGPL-3.0-only")
 
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
-local miniHudVersion = "0.3.0"
+local miniHudVersion = "0.4.0"
 
 option("target_type")
     set_default("server")
@@ -26,6 +26,7 @@ if not has_config("vs_runtime") then
 end
 
 target("MiniHUD-Server")
+    add_shflags("/PDBALTPATH:%_PDB%", {force = true}) -- keeps the path of the build folder out of the DLL
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {modVersion = miniHudVersion})
     add_defines('MINIHUD_VERSION="' .. miniHudVersion .. '"')

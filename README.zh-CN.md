@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
 
-**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.4.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/minihud)** 的非官方移植，面向 Minecraft 基岩版 26.60 的 LeviLamina 客户端。
 
@@ -47,10 +47,13 @@ masa（maruohon）的 Java 版模组 **[MiniHUD](https://github.com/maruohon/min
 - **形状**：圆形 / 圆柱、方块球、消失球（128）、可消失球（32）、
   可生成球（24）等。支持渲染类型、方块对齐与层范围，形状按世界保存。
 - **配置界面**：与 MiniHUD 相同的标签页，带搜索（`modified` 列出已修改的选项）、重置、
-  提示框、滑杆与按键分配对话框。布局与 Item Scroller 的界面相同，采用 Ore UI 风格，
-  文本使用 Noto Sans JP 绘制。可通过“设置界面样式”切换为类似 malilib 界面的 Java 风格。
+  提示框、滑杆与按键分配对话框。布局和外观与 malilib 的界面相同。
 - **语言**：English、日本語、简体中文 / 繁體中文与 한국어。默认跟随游戏语言；
   可在配置界面的“Language”中切换。
+- **与其他模组协作（本移植版的新增功能）**：安装 [Harness](https://github.com/liNoyn/Harness) 后，
+  其他模组的 HUD 行会显示在信息行下方（可用“显示其他模组的信息行”关闭），其他模组也能查看和修改
+  MiniHUD 的热键与选项。MiniHUD 不依赖 Harness。
+  按下 [ModMenu](https://github.com/liNoyn/ModMenu) 或 [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) 的设置按钮，会打开 MiniHUD 自己的配置界面，在标题画面也可以。
 - **`/minihud` 命令**（客户端）：打开界面、查看与修改设置。
   即使在未开启作弊的世界中也可直接使用（聊天中输入 `.minihud ...` 也仍作为备用方式支持）。
 
@@ -132,8 +135,7 @@ xmake -P .
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev：模组加载器与构建工具。
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0)：世界渲染方法与史莱姆区块判定。
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT)：2D HUD 绘制、GUI 界面覆盖层的方法，以及服务器采样与延迟测量的方法。
-- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0)：物品图标绘制，以及配置界面的布局、控件与 UI 字体渲染。
-- `assets/fonts/` 中的内置字体：Noto Sans JP（Google），**SIL Open Font License 1.1**。
+- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0)：物品图标绘制，以及配置界面的部分代码。
 - [CoralFans](https://github.com/CoralFans-Dev/CoralFans)、[trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll)、[BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface)、[BedrockTools](https://github.com/QYCottage/BedrockTools)、[Tessera](https://github.com/AFAlimru/Tessera)、[ModMenuBE](https://github.com/AFAlimru/ModMenuBE)、[Praxis](https://github.com/LHolo/praxis)：基岩版行为与 UI 的参考。
 
 各项目具体使用了什么，见 [NOTICE.md](NOTICE.md)。
@@ -142,7 +144,6 @@ xmake -P .
 
 **LGPL-3.0-only**（[LICENSE](LICENSE)、[COPYING](COPYING)）。与原版 MiniHUD / malilib 相同的许可证。
 取自 BetterF3-Bedrock（MIT）的代码在相关文件头中保留其 MIT 声明。
-内置的 Noto Sans JP 字体采用 SIL Open Font License 1.1（`assets/fonts/`）。
 完整的归属列表见 [NOTICE.md](NOTICE.md)。
 
 Minecraft 是 Mojang Studios 的商标。本项目与 Mojang / Microsoft 无关。

@@ -269,20 +269,6 @@ minihud.label.duration_format.error.invalid	无效的持续时间格式	無效�
 minihud.info_line.speed_hv	速度：XZ：%s，Y：%s	速度：XZ：%s，Y：%s	속도: XZ: %s, Y: %s
 minihud.config.name.configscreenscale	设置界面缩放	設定畫面縮放	설정 화면 크기
 minihud.config.comment.configscreenscale	MiniHUD 界面的大小：每个布局单位的屏幕像素数（0：2，与 Item Scroller 的界面大小相同）	MiniHUD 畫面的大小：每個版面單位的螢幕像素數（0：2，與 Item Scroller 的畫面大小相同）	MiniHUD 화면의 크기: 레이아웃 단위당 화면 픽셀 수(0: 2, Item Scroller 화면과 같은 크기)
-minihud.config.name.configscreenstyle	设置界面样式	設定畫面樣式	설정 화면 스타일
-minihud.config.comment.configscreenstyle	MiniHUD 界面的外观：Ore UI（基岩版菜单风格）或 Java（与 malilib 界面相同的全屏布局、按钮和字体）	MiniHUD 畫面的外觀：Ore UI（基岩版選單風格）或 Java（與 malilib 畫面相同的全螢幕版面、按鈕和字型）	MiniHUD 화면의 모양: Ore UI(베드락 메뉴 스타일) 또는 Java(malilib 화면과 같은 전체 화면 배치, 버튼, 글꼴)
-minihud.name.ui_style.ore_ui	Ore UI	Ore UI	Ore UI
-minihud.name.ui_style.java	Java	Java	Java
-minihud.gui.label.on	-	-	켜짐
-minihud.gui.label.off	-	-	꺼짐
-minihud.gui.label.close_hint	关闭（Esc）	關閉（Esc）	닫기 (Esc)
-minihud.gui.label.hotkey_hint	点击分配 / 右键清除	點擊指定 / 右鍵清除	클릭하여 지정 / 우클릭하여 해제
-minihud.gui.label.hotkey_capture	请按下要分配的键。全部松开即确定，Esc 取消	請按下要指定的鍵。全部放開即確定，Esc 取消	지정할 키를 누르세요. 모두 떼면 확정, Esc로 취소
-minihud.gui.title.hotkey_capture	分配按键	指定按鍵	키 지정
-minihud.gui.label.field_hint	点击编辑（Enter 应用）\n右键清除	點擊編輯（Enter 套用）\n右鍵清除	클릭하여 편집 (Enter로 적용)\n우클릭하여 지우기
-minihud.gui.label.slider_hint	拖动或用滚轮更改（Shift：10 步）	拖曳或用滾輪變更（Shift：10 步）	드래그하거나 휠로 변경 (Shift: 10단계)
-minihud.gui.label.cycle_hint	点击切换到下一个值，右键切换到上一个值	點擊切換到下一個值，右鍵切換到上一個值	클릭하면 다음 값, 우클릭하면 이전 값
-minihud.gui.label.reset_hint	恢复默认值	恢復預設值	기본값으로 되돌리기
 minihud.gui.label.no_matches	没有匹配的设置。	沒有符合的設定。	일치하는 설정이 없습니다.
 minihud.config.tab.hotkeys	-	快捷鍵	-
 minihud.config.tab.structures	-	結構	-

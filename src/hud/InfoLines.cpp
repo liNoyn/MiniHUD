@@ -56,6 +56,7 @@
 #include "data/ServerSampler.h"
 #include "data/ServerTargetData.h"
 #include "gui/Gui2d.h"
+#include "mod/HarnessLink.h"
 #include "util/Direction.h"
 #include "util/Lang.h"
 #include "util/SlimeChunk.h"
@@ -373,7 +374,7 @@ void InfoLines::render(gui::Gui2d& g) {
         float const tx = col == 0 ? x0 + 2.f : col == 1 ? x0 + (w - lw) / 2.f : x0 + w - 2.f - lw;
         float const ty = y0 + 2.f + static_cast<float>(i) * lineH;
         if (bg) g.fill((tx - 2.f) * scale, (ty - 1.f) * scale, (tx + lw + 2.f) * scale, (ty + lineH - 1.f) * scale, bgColor);
-        g.text(mLines[i], tx * scale, ty * scale, color, shadow, scale);
+        g.text(mLines[i], tx * scale, ty * scale, mColors[i] ? mColors[i] : color, shadow, scale);
     }
 }
 
@@ -409,6 +410,15 @@ void InfoLines::updateLines() {
             return javaLength(a) > javaLength(b);
         });
         if (config::Generic::SORT_LINES_REVERSED.getBooleanValue()) std::reverse(mLines.begin(), mLines.end());
+    }
+
+    // port: the lines other mods share through Harness, below MiniHUD's own
+    mColors.assign(mLines.size(), 0);
+    if (config::Generic::HARNESS_HUD_LINES.getBooleanValue()) {
+        for (auto const& line : harness_link::hudLines()) {
+            mLines.push_back(line.text);
+            mColors.push_back(line.color);
+        }
     }
 }
 

@@ -40,6 +40,7 @@ private:
 
     std::set<InfoLine>       mAddedTypes;
     std::vector<std::string> mLines;
+    std::vector<std::uint32_t> mColors; // of each line, 0 = hudTextColor
     int                      mFps        = 0;
     int                      mFpsCounter = 0;
     std::int64_t             mFpsUpdateTime  = 0;

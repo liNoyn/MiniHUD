@@ -171,22 +171,7 @@ Servux entity / HUD data sync (MiniHUD-Server does this), the seed options.
 
 ## Screens and input
 
-The screens keep malilib's content (tabs, search, one row per option, reset
-buttons) and are laid out and drawn like the config screen of Item Scroller
-for LeviLamina, in the style of Bedrock's Ore UI (`gui/Theme.cpp`,
-`gui/ConfigScreen.cpp`): a window over the dimmed world with a title bar and a
-close button, wrapping tab buttons (the selected one green), a full width
-search field, one raised dark row per option (the name, the value controls
-from a common column after the longest name, the reset button at the right
-end, grayed out while the value is the default) and a draggable scroll bar.
-Text uses Noto Sans JP (the Ore UI font, bundled in `assets/fonts`, SIL OFL
-1.1) through a glyph atlas texture (`gui/UiFont.cpp`, from Item Scroller); the
-game font is the fallback. For Chinese and Korean the Windows fonts are used
-for the CJK text (Microsoft YaHei UI / Microsoft JhengHei UI / Malgun Gothic,
-which also cover the characters Noto Sans JP lacks).
-
-`configScreenStyle` (a port option) switches the look between this one
-(`ore_ui`, the default) and `java`, which follows malilib's own screens
+The screens (`gui/Theme.cpp`, `gui/ConfigScreen.cpp`) follow malilib's own
 (branch `pre-rewrite/fabric/1.21.1-masa`): the positions, sizes and colors of
 GuiConfigsBase, WidgetConfigOption, WidgetSearchBarConfigs, GuiScrollBar and
 MiniHUD's GuiConfigs / GuiShapeManager, its icons, the slider / text field
@@ -195,8 +180,7 @@ Escape ends it, Escape as the first key clears it), gold for overlapping
 hotkeys, the search by hotkey and the advanced key bind settings dialog.
 Differences: the search by hotkey hides the options without a hotkey, long
 tooltips are wrapped, there is no color editor dialog, and the shape editor
-keeps the port's one option per row layout. `theme::useStyle()` replaces the
-palette and metrics. The images are in `gui/Sprites.cpp`: the stone buttons
+keeps the port's one option per row layout. The images are in `gui/Sprites.cpp`: the stone buttons
 are the ones of the game's own `textures/gui/gui.png`, drawn like Java's nine
 slice. It is read from the game (or the resource pack in use) and is not
 bundled; the mod draws similar buttons itself if it is missing. The icons are

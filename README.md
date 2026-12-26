@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/icon.png" width="128" alt="MiniHUD for LeviLamina"></p>
 
-**Version 0.3.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
+**Version 0.4.0** · **Author: Noyn** · **Windows x64** · **Minecraft 1.26.60**
 
 An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/maruohon/minihud)** for the LeviLamina client on Minecraft Bedrock Edition 26.60.
 
@@ -47,10 +47,13 @@ An unofficial port of masa (maruohon)'s Java mod **[MiniHUD](https://github.com/
 - **Shapes**: circle / cylinder, blocky sphere, despawn sphere (128), can-despawn sphere (32),
   can-spawn sphere (24) and more. Render type, block snap, and layer range are supported, and shapes are saved per world.
 - **Config screen**: the same tabs as MiniHUD, with search (`modified` lists the changed options), reset,
-  tooltips, sliders and a key assignment dialog. Laid out like Item Scroller's screen in an Ore UI style,
-  with the text drawn in Noto Sans JP. "Config Screen Style" switches to a Java style like malilib's screens.
+  tooltips, sliders and a key assignment dialog. Laid out and drawn like malilib's screens.
 - **Languages**: English, Japanese, Chinese (simplified / traditional) and Korean. Follows the game language
   by default; switch it with "Language" in the config screen.
+- **Works with other mods (an addition of this port)**: with [Harness](https://github.com/liNoyn/Harness) installed,
+  the HUD lines of other mods appear below the info lines ("Lines of Other Mods" turns them off), and other mods can
+  see and change MiniHUD's hotkeys and options. MiniHUD does not need Harness.
+  In [ModMenu](https://github.com/liNoyn/ModMenu) and [ModMenuBE](https://github.com/AFAlimru/ModMenuBE), the Config button opens MiniHUD's own config screen, on the title screen too.
 - **`/minihud` command** (client-side): open the screen, view and change settings.
   Works even in worlds with cheats disabled (`.minihud ...` in chat is also accepted as a fallback).
 
@@ -132,8 +135,7 @@ The output is placed in `server/bin/MiniHUD-Server/`. Copy the folder into the s
 - [LeviLamina](https://github.com/LiteLDev/LeviLamina) by LiteLDev: the mod loader and build tools.
 - [Lamium](https://github.com/amatouhake/Lamium) by amatouhake (LGPL-3.0): the world rendering technique and the slime chunk check.
 - [BetterF3-Bedrock](https://github.com/ch1-k-mc/BetterF3-Bedrock) by ch1-k-mc (MIT): 2D HUD drawing, the GUI screen overlay approach, and server sampling and ping patterns.
-- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): item icon drawing, and the config screen's layout, widgets and UI font rendering.
-- The bundled font in `assets/fonts/`: Noto Sans JP (Google), under the **SIL Open Font License 1.1**.
+- [Item Scroller for LeviLamina](https://github.com/liNoyn/ItemScroller) (LGPL-3.0): item icon drawing, and parts of the config screen.
 - [CoralFans](https://github.com/CoralFans-Dev/CoralFans), [trapdoor-ll](https://github.com/bedrock-dev/trapdoor-ll), [BedrockServerClientInterface](https://github.com/OEOTYAN/BedrockServerClientInterface), [BedrockTools](https://github.com/QYCottage/BedrockTools), [Tessera](https://github.com/AFAlimru/Tessera), [ModMenuBE](https://github.com/AFAlimru/ModMenuBE) and [Praxis](https://github.com/LHolo/praxis): references for Bedrock's behavior and UI.
 
 See [NOTICE.md](NOTICE.md) for what was used from each project.
@@ -142,7 +144,6 @@ See [NOTICE.md](NOTICE.md) for what was used from each project.
 
 **LGPL-3.0-only** ([LICENSE](LICENSE), [COPYING](COPYING)). The same license as the original MiniHUD / malilib.
 Code taken from BetterF3-Bedrock (MIT) keeps its MIT notice in the relevant file headers.
-The bundled Noto Sans JP font is under the SIL Open Font License 1.1 (`assets/fonts/`).
 See [NOTICE.md](NOTICE.md) for the full attribution list.
 
 Minecraft is a trademark of Mojang Studios. This project is not affiliated with Mojang / Microsoft.

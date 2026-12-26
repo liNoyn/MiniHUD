@@ -7,6 +7,8 @@
 
 #include <vector>
 
+#include <Windows.h>
+
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/client/ClientExitLevelEvent.h"
 #include "ll/api/event/client/ClientJoinLevelEvent.h"
@@ -29,6 +31,9 @@
 #include "gui/GuiManager.h"
 #include "gui/MessageOverlay.h"
 #include "hud/InfoLines.h"
+#include "mod/HarnessLink.h"
+#include "mod/MenuLink.h"
+#include "gui/ConfigScreen.h"
 #include "util/Lang.h"
 
 namespace minihud::events {
@@ -55,6 +60,12 @@ bool isContainerScreen(std::string const& name) {
     return false;
 }
 
+bool windowInFront() {
+    DWORD pid = 0;
+    HWND  wnd = GetForegroundWindow();
+    return wnd && GetWindowThreadProcessId(wnd, &pid) && pid == GetCurrentProcessId();
+}
+
 } // namespace
 
 void onClientTick(TickCallback cb) { gTickCallbacks.push_back(std::move(cb)); }
@@ -67,6 +78,12 @@ bool install() {
 
     gListeners.push_back(bus.emplaceListener<ll::event::AfterUIRenderEvent>([](ll::event::AfterUIRenderEvent& e) {
         auto ci = ll::service::getClientInstance();
+        if (static int frames = 0; frames++ % 60 == 0) { // on the title screen too, for what other mods show
+            Lang::get().refresh(config::Generic::LANGUAGE.getValue());
+            harness_link::followLanguage();
+        }
+        harness_link::onFrame();
+        if (menu_link::onFrame() && !gui::GuiManager::get().isOpen()) gui::openConfigScreen();
         if (!ci) return;
         std::string const name = e.screenView().getScreenName();
         std::string const top  = ci->getTopScreenName();
@@ -74,6 +91,15 @@ bool install() {
             // a new screen: forget the hovered slot of the previous one
             previews::clearHover();
             gLastTopScreen = top;
+        }
+        if (!ci->getLocalPlayer() && gui::GuiManager::get().isOpen()) { // opened on the title screen
+            if (top != "start_screen") {
+                gui::GuiManager::get().closeAll(); // the game went on to another screen
+            } else if (name == top) {
+                gui::Gui2d g(e.uiRenderContext(), *ci);
+                gui::GuiManager::get().render(g);
+            }
+            return;
         }
         if (name != "hud_screen") {
             // the top most vanilla screen: item previews and, with
@@ -95,7 +121,10 @@ bool install() {
         // them under the chat (hudDisplayChat) and other vanilla screens.
         bool const hudTop  = top == "hud_screen" || top.empty();
         bool const chatTop = top.find("chat") != std::string::npos;
-        if (ci->getLocalPlayer() && !gui::GuiManager::get().isOpen()
+        // Another mod's screen (Item Scroller, WorldAtlas, ...) frees the mouse
+        // without a vanilla screen on top; a game in the background keeps the lines.
+        bool const otherScreen = hudTop && !ci->getMouseGrabbed() && windowInFront();
+        if (ci->getLocalPlayer() && !gui::GuiManager::get().isOpen() && !otherScreen
             && (hudTop || (chatTop && config::Generic::HUD_DISPLAY_CHAT.getBooleanValue()))) {
             hud::InfoLines::get().render(g);
         }
@@ -113,6 +142,7 @@ bool install() {
         // "auto": follow the game's language when it is changed
         if (++gLangCheck % 40 == 0) Lang::get().refresh(config::Generic::LANGUAGE.getValue());
         for (auto& cb : gTickCallbacks) cb();
+        harness_link::onClientTick();
         if (ds.clientTick() % 200 == 0) ds.saveWorldDataIfDirty();
         if (!gui::GuiManager::get().isOpen()) config::saveIfDirty();
     }));

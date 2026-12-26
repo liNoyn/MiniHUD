@@ -76,6 +76,11 @@ public:
     void                                 setSettings(KeyBindSettings s) { mSettings = s; }
 
     void setCallback(Callback cb) { mCallback = std::move(cb); }
+    [[nodiscard]] bool hasCallback() const { return static_cast<bool>(mCallback); }
+    // Does what a press of the keys does.
+    void trigger() {
+        if (mCallback) mCallback(KeyAction::PRESS);
+    }
 
     [[nodiscard]] bool isModified() const;
     void               resetToDefault();

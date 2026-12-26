@@ -2,11 +2,13 @@
 #include "gui/GuiManager.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "ll/api/memory/Hook.h"
 #include "ll/api/service/TargetedBedrock.h"
 
 #include "mc/client/game/ClientInstance.h"
+#include "mc/client/player/LocalPlayer.h"
 #include "mc/deps/application/AppPlatform.h"
 #include "mc/deps/input/PointerType.h"
 
@@ -66,7 +68,7 @@ void GuiManager::open(std::unique_ptr<Screen> s) {
     mStack.push_back(std::move(s));
     if (first) {
         gAllowGrab = false;
-        if (auto ci = ll::service::getClientInstance()) ci->releaseMouse();
+        if (auto ci = ll::service::getClientInstance(); ci && ci->getLocalPlayer()) ci->releaseMouse();
         showPointer();
     }
 }
@@ -99,29 +101,24 @@ void GuiManager::closeAll() {
     }
     if (!gAllowGrab) {
         gAllowGrab = true;
-        if (auto ci = ll::service::getClientInstance()) ci->grabMouse();
+        // the title screen keeps the pointer
+        if (auto ci = ll::service::getClientInstance(); ci && ci->getLocalPlayer()) ci->grabMouse();
     }
     config::markDirty();
+    config::saveIfDirty(); // nothing else saves outside a world
 }
 
 void GuiManager::render(Gui2d& g) {
     mGraveyard.clear();
     Screen* s = top();
     if (!s) return;
-    // The screens are laid out in screen pixels like Item Scroller's (one
-    // layout unit is two pixels by default), not in the game's GUI units, and
-    // their text uses the Ore UI font.
+    // One layout unit is one GUI pixel of Java: by default as large as Java's
+    // automatic GUI scale, the largest that leaves 320 x 240 units.
     float const px     = g.pixelsPerGuiUnit();
     double      wanted = config::Generic::CONFIG_SCREEN_SCALE.getDoubleValue();
-    if (wanted <= 0.0) wanted = 2.0;
+    if (wanted <= 0.0) wanted = std::max(1.f, std::floor(std::min(g.width() * px / 320.f, g.height() * px / 240.f)));
     mScale = std::clamp(static_cast<float>(wanted) / px, 0.1f, 4.f);
-    auto const style = config::Generic::CONFIG_SCREEN_STYLE.getValue<UiStyle>();
-    if ((style == UiStyle::JAVA) != theme::isJava()) {
-        theme::useStyle(style);
-        s->needsInit = true;
-    }
     g.setScale(mScale);
-    g.setUiFont(!theme::isJava()); // Java: the game font
     setLayoutGui(&g);
     if (s->needsInit || g.width() != mLastW || g.height() != mLastH) {
         mLastW       = g.width();
@@ -134,9 +131,8 @@ void GuiManager::render(Gui2d& g) {
     }
     // Dimmed background (GuiBase.drawBackground()), in strips: one
     // screen-sized rectangle isn't drawn by the UI render context.
-    theme::fillLarge(g, 0.f, 0.f, g.width(), g.height(), theme::kBackdrop);
+    theme::fillLarge(g, 0.f, 0.f, g.width(), g.height(), input::isOnTitle() ? 0xFF000000 : theme::kBackdrop); // black without a world, as malilib
     s->render(g, mMouseX / mScale, mMouseY / mScale);
-    g.setUiFont(false);
     setLayoutGui(nullptr);
     g.setScale(1.f);
 }

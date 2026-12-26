@@ -68,21 +68,19 @@ public:
     std::function<std::string()> labelSupplier; // re-evaluated each frame when set
     Action                       action;
     std::uint32_t                textColor = 0; // 0: the style's color
-    theme::ButtonStyle           style     = theme::ButtonStyle::Gray;
-    bool                         selected  = false; // a selected tab (green)
+    theme::ButtonStyle           style     = theme::ButtonStyle::Normal;
+    bool                         selected  = false; // a selected tab
 };
 
-// An on/off switch (WorldAtlas' look) at the left of its rectangle, with
-// "On" / "Off" after it (Item Scroller); the whole rectangle is clickable.
+// A true / false button (malilib ConfigButtonBoolean).
 class Switch : public Widget {
 public:
     Switch(Rect r, std::function<bool()> get, std::function<void()> toggle) : mGet(std::move(get)), mToggle(std::move(toggle)) { rect = r; }
     void render(Gui2d& g, float mx, float my) override;
     bool mouseClicked(float x, float y, MouseButton b) override;
 
-    bool showState = true; // the "On" / "Off" text
-    // The width of the switch with its state text, for laying out a row.
-    [[nodiscard]] static float layoutWidth();
+    // Its width, for laying out a row.
+    [[nodiscard]] static constexpr float layoutWidth() { return 60.f; }
 
 private:
     std::function<bool()> mGet;
@@ -119,7 +117,6 @@ public:
 
     std::string                             value;
     std::string                             hint;               // shown dim while empty
-    bool                                    searchIcon = false; // a magnifier before the hint
     bool                                    invalid    = false;
     // Called with the text when Enter is pressed or focus is lost; returns
     // false when the value is rejected (shown red).
@@ -144,7 +141,7 @@ private:
     std::vector<std::pair<std::size_t, float>> mStops;
 };
 
-// malilib WidgetDropDownList (Java style): a box with the chosen entry that
+// malilib WidgetDropDownList: a box with the chosen entry that
 // opens the list of all entries below it.
 class DropDown : public Widget {
 public:
@@ -181,7 +178,7 @@ public:
     bool mouseScrolled(float x, float y, int dir) override;
 
     std::function<void(int)>     onWheel;
-    std::function<std::string()> valueText; // drawn over the slider (Java style)
+    std::function<std::string()> valueText; // drawn over the slider
 
 private:
     std::function<float()>     mGet;
@@ -226,11 +223,6 @@ protected:
     // `extraTip` when no widget is hovered (subclasses draw their
     // background first).
     void renderWidgets(Gui2d& g, float mx, float my, std::string const& extraTip = {});
-    // The standard window: its rectangle, drawn by renderWindow.
-    Rect mWindow{};
-    Rect mCloseButton{};
-    void layoutWindow();
-    void renderWindow(Gui2d& g, float mx, float my, std::string const& version = {});
     bool mHeld = false; // a mouse button is down
 };
 

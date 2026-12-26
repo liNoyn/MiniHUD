@@ -226,7 +226,6 @@
   "minihud.config.tab.info_lines": "정보 라인",
   "minihud.config.tab.renderers": "렌더링",
   "minihud.config.tab.structures": "구조물",
-  "minihud.gui.button.cancel": "취소",
   "minihud.gui.button.config_gui.colors": "색상",
   "minihud.gui.button.config_gui.generic": "일반",
   "minihud.gui.button.config_gui.generic_hotkeys": "단축키",
